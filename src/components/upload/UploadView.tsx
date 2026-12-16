@@ -1,0 +1,337 @@
+import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { CheckCircle2, FileAudio, Loader2, Trash2, Upload, XCircle } from 'lucide-react';
+import { formatBytes, formatDuration } from '../../lib/format.ts';
+import { parseAudioFile, type ParsedUploadFile } from '../../lib/metadataParser.ts';
+import { AuthRequiredError } from '../../lib/syncEngine.ts';
+import { uploadParsedTrack } from '../../lib/uploader.ts';
+import { useLibraryStore } from '../../stores/libraryStore.ts';
+import { useSyncStore } from '../../stores/syncStore.ts';
+
+interface UploadQueueItem {
+  parsed: ParsedUploadFile;
+  status: 'ready' | 'uploading' | 'done' | 'duplicate' | 'error';
+  progress: number;
+  errorMessage?: string;
+}
+
+export default function UploadView() {
+  const isOnline = useSyncStore((s) => s.isOnline);
+  const pushToast = useSyncStore((s) => s.pushToast);
+  const openAuthDialog = useSyncStore((s) => s.openAuthDialog);
+  const refreshStorageStats = useSyncStore((s) => s.refreshStorageStats);
+  const refreshFromLocal = useLibraryStore((s) => s.refreshFromLocal);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [items, setItems] = useState<UploadQueueItem[]>([]);
+  const [parsing, setParsing] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [keepOffline, setKeepOffline] = useState(true);
+  const [dragActive, setDragActive] = useState(false);
+
+  async function handleFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setParsing(true);
+    const added: UploadQueueItem[] = [];
+    for (const file of Array.from(fileList)) {
+      const parsed = await parseAudioFile(file);
+      added.push({ parsed, status: 'ready', progress: 0 });
+      // Yield to main thread between files to preserve responsiveness (INP)
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    setItems((prev) => [...prev, ...added]);
+    setParsing(false);
+  }
+
+  function handleFileInput(e: ChangeEvent<HTMLInputElement>) {
+    void handleFiles(e.target.files);
+    e.target.value = '';
+  }
+
+  function handleDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setDragActive(false);
+    void handleFiles(e.dataTransfer.files);
+  }
+
+  function updateItemMeta(id: string, patch: Partial<ParsedUploadFile>) {
+    setItems((prev) =>
+      prev.map((it) => (it.parsed.id === id ? { ...it, parsed: { ...it.parsed, ...patch } } : it)),
+    );
+  }
+
+  function removeItem(id: string) {
+    setItems((prev) => {
+      const target = prev.find((it) => it.parsed.id === id);
+      if (target?.parsed.coverPreviewUrl) {
+        URL.revokeObjectURL(target.parsed.coverPreviewUrl);
+      }
+      return prev.filter((it) => it.parsed.id !== id);
+    });
+  }
+
+  async function handleUploadAll() {
+    if (!isOnline) {
+      pushToast({ kind: 'error', message: 'Connect to the internet before uploading to Cloudflare.' });
+      return;
+    }
+    const pending = items.filter((it) => it.status === 'ready' || it.status === 'error');
+    if (pending.length === 0) return;
+
+    setUploading(true);
+    let successCount = 0;
+
+    for (const item of pending) {
+      const id = item.parsed.id;
+      setItems((prev) =>
+        prev.map((it) =>
+          it.parsed.id === id ? { ...it, status: 'uploading', progress: 5, errorMessage: undefined } : it,
+        ),
+      );
+
+      try {
+        const res = await uploadParsedTrack(item.parsed, {
+          keepOffline,
+          onProgress: (pct) => {
+            setItems((prev) =>
+              prev.map((it) => (it.parsed.id === id ? { ...it, progress: pct } : it)),
+            );
+          },
+        });
+        successCount++;
+        setItems((prev) =>
+          prev.map((it) =>
+            it.parsed.id === id
+              ? { ...it, status: res.duplicate ? 'duplicate' : 'done', progress: 100 }
+              : it,
+          ),
+        );
+      } catch (err) {
+        if (err instanceof AuthRequiredError) {
+          setItems((prev) =>
+            prev.map((it) => (it.parsed.id === id ? { ...it, status: 'ready', progress: 0 } : it)),
+          );
+          setUploading(false);
+          openAuthDialog();
+          return;
+        }
+        const message = err instanceof Error ? err.message : 'Upload failed.';
+        setItems((prev) =>
+          prev.map((it) =>
+            it.parsed.id === id ? { ...it, status: 'error', errorMessage: message } : it,
+          ),
+        );
+      }
+    }
+
+    await refreshFromLocal();
+    await refreshStorageStats();
+    setUploading(false);
+    if (successCount > 0) {
+      pushToast({
+        kind: 'success',
+        message: `Uploaded ${successCount} track${successCount === 1 ? '' : 's'} to Cloudflare R2.`,
+      });
+    }
+  }
+
+  const readyCount = items.filter((it) => it.status === 'ready' || it.status === 'error').length;
+
+  return (
+    <div className="space-y-6">
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragActive(true);
+        }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={handleDrop}
+        className={`cp-transition rounded-2xl border-2 border-dashed p-8 text-center ${
+          dragActive ? 'border-accent bg-primary/60' : 'border-border bg-card'
+        }`}
+      >
+        <input
+          ref={fileInputRef}
+          id="audio-file-input"
+          type="file"
+          multiple
+          accept=".mp3,.flac,.m4a,.wav,.ogg,.opus,audio/*"
+          onChange={handleFileInput}
+          className="sr-only"
+        />
+        <div className="mx-auto flex max-w-md flex-col items-center">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-accent"
+          >
+            <Upload size={26} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 text-lg font-semibold text-foreground">
+            Upload Music to Cloudflare R2
+          </h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Drop MP3, FLAC, M4A, WAV, or OGG files here. Tags and album art are extracted locally
+            before upload.
+          </p>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="cp-transition mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:opacity-90"
+          >
+            <FileAudio size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{parsing ? 'Reading Audio Tags…' : 'Select Audio Files'}</span>
+          </button>
+        </div>
+      </div>
+
+      {items.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={keepOffline}
+                onChange={(e) => setKeepOffline(e.target.checked)}
+                className="h-5 w-5 accent-accent"
+              />
+              <span>Keep offline copy on this device immediately</span>
+            </label>
+
+            <button
+              type="button"
+              disabled={!isOnline || uploading || readyCount === 0}
+              onClick={() => void handleUploadAll()}
+              className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-40"
+            >
+              {uploading ? (
+                <Loader2 size={18} strokeWidth={2} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Upload size={18} strokeWidth={2} aria-hidden="true" />
+              )}
+              <span>
+                {uploading ? 'Uploading…' : `Upload ${readyCount} Track${readyCount === 1 ? '' : 's'}`}
+              </span>
+            </button>
+          </div>
+
+          <ul className="space-y-3">
+            {items.map(({ parsed, status, progress, errorMessage }) => (
+              <li
+                key={parsed.id}
+                className="rounded-2xl border border-border bg-card p-4 space-y-3"
+              >
+                <div className="flex items-start gap-3.5">
+                  {parsed.coverPreviewUrl ? (
+                    <img
+                      src={parsed.coverPreviewUrl}
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="h-14 w-14 shrink-0 rounded-xl object-cover border border-border"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary text-muted-foreground"
+                    >
+                      <FileAudio size={22} strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                  )}
+
+                  <div className="min-w-0 flex-1 grid gap-2.5 sm:grid-cols-3">
+                    <div>
+                      <label htmlFor={`up-title-${parsed.id}`} className="block text-[11px] text-muted-foreground">
+                        Title
+                      </label>
+                      <input
+                        id={`up-title-${parsed.id}`}
+                        type="text"
+                        value={parsed.title}
+                        disabled={status !== 'ready' && status !== 'error'}
+                        onChange={(e) => updateItemMeta(parsed.id, { title: e.target.value })}
+                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-border bg-muted px-2.5 text-base sm:text-sm text-foreground disabled:opacity-60"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`up-artist-${parsed.id}`} className="block text-[11px] text-muted-foreground">
+                        Artist
+                      </label>
+                      <input
+                        id={`up-artist-${parsed.id}`}
+                        type="text"
+                        value={parsed.artist}
+                        disabled={status !== 'ready' && status !== 'error'}
+                        onChange={(e) => updateItemMeta(parsed.id, { artist: e.target.value })}
+                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-border bg-muted px-2.5 text-base sm:text-sm text-foreground disabled:opacity-60"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`up-album-${parsed.id}`} className="block text-[11px] text-muted-foreground">
+                        Album
+                      </label>
+                      <input
+                        id={`up-album-${parsed.id}`}
+                        type="text"
+                        value={parsed.album}
+                        disabled={status !== 'ready' && status !== 'error'}
+                        onChange={(e) => updateItemMeta(parsed.id, { album: e.target.value })}
+                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-border bg-muted px-2.5 text-base sm:text-sm text-foreground disabled:opacity-60"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={status === 'uploading'}
+                    onClick={() => removeItem(parsed.id)}
+                    aria-label={`Remove ${parsed.title} from upload list`}
+                    className="cp-transition inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-destructive disabled:opacity-30"
+                  >
+                    <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span className="tabular-nums">
+                    {parsed.fileExt.toUpperCase()} · {formatBytes(parsed.sizeBytes)} ·{' '}
+                    {formatDuration(parsed.durationSec)}
+                  </span>
+
+                  {status === 'done' && (
+                    <span className="inline-flex items-center gap-1 font-medium text-accent">
+                      <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
+                      <span>Uploaded</span>
+                    </span>
+                  )}
+                  {status === 'duplicate' && (
+                    <span className="inline-flex items-center gap-1 font-medium text-accent">
+                      <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
+                      <span>Already in Repo (Deduplicated)</span>
+                    </span>
+                  )}
+                  {status === 'uploading' && (
+                    <span className="tabular-nums text-foreground">Uploading {progress}%…</span>
+                  )}
+                  {status === 'error' && (
+                    <span role="alert" className="inline-flex items-center gap-1 text-destructive">
+                      <XCircle size={14} strokeWidth={2} aria-hidden="true" />
+                      <span>{errorMessage}</span>
+                    </span>
+                  )}
+                </div>
+
+                {status === 'uploading' && (
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full bg-accent transition-[width] duration-150"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

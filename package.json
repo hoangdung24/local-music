@@ -1,0 +1,43 @@
+{
+  "name": "cloudpulse-music",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b --noEmit && vite build",
+    "preview": "vite preview",
+    "deploy": "pnpm build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply music-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply music-db --remote",
+    "test": "vitest run",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^5.2.6",
+    "hono": "^4.12.5",
+    "idb": "^8.0.2",
+    "lucide-react": "^0.511.0",
+    "music-metadata": "^11.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.0.13",
+    "@tailwindcss/vite": "^4.1.8",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.5.1",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^1.0.0",
+    "vitest": "^3.2.4",
+    "workbox-window": "^7.3.0",
+    "wrangler": "^4.20.0"
+  }
+}

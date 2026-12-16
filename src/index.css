@@ -1,0 +1,122 @@
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "../design-system/cloudpulse-music/tokens.css";
+@import "tailwindcss";
+
+@theme {
+  --color-primary: var(--color-primary);
+  --color-on-primary: var(--color-on-primary);
+  --color-secondary: var(--color-secondary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-accent: var(--color-accent);
+  --color-on-accent: var(--color-on-accent);
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-border: var(--color-border);
+  --color-destructive: var(--color-destructive);
+  --color-on-destructive: var(--color-on-destructive);
+  --color-ring: var(--color-ring);
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --player-bar-height: 84px;
+  --mobile-nav-height: 64px;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  scroll-padding-bottom: calc(var(--player-bar-height) + 88px);
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: rgba(67, 56, 202, 0.25);
+}
+
+::selection {
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--color-accent);
+}
+
+select {
+  background-color: var(--color-muted);
+  color: var(--color-foreground);
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button:not(:disabled),
+a[href] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.track-row-virtual {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 64px;
+}
+
+dialog.cp-dialog {
+  margin: auto;
+  background-color: var(--color-card);
+  color: var(--color-card-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 0;
+  max-width: min(92vw, 480px);
+  width: 100%;
+  overscroll-behavior: contain;
+}
+
+dialog.cp-dialog::backdrop {
+  background-color: rgba(8, 8, 20, 0.78);
+}
+
+dialog.cp-dialog-wide {
+  max-width: min(94vw, 600px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cp-transition {
+    transition-property: background-color, border-color, color, opacity, transform;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
