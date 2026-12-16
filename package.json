@@ -11,7 +11,8 @@
     "db:migrate:local": "wrangler d1 migrations apply music-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply music-db --remote",
     "test": "vitest run",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "upload": "node scripts/upload.mjs"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.2.6",

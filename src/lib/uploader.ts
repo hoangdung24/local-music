@@ -17,17 +17,31 @@ export interface UploadResult {
   duplicate: boolean;
 }
 
+async function throwIfWriteAuthError(res: Response): Promise<void> {
+  if (res.status === 401) {
+    const data = (await res.json().catch(() => ({}))) as { code?: string; error?: string };
+    const scope = data.code === 'UPLOAD_KEY_REQUIRED' ? 'upload' : 'upload';
+    throw new AuthRequiredError(data.error || 'Owner upload key required.', scope);
+  }
+  if (res.status === 503) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(
+      data.error || 'Uploads are disabled on the server. Configure UPLOAD_KEY in Cloudflare Worker secrets.',
+    );
+  }
+}
+
 async function ensureCoverUploaded(item: ParsedUploadFile): Promise<string | null> {
   if (!item.coverHash || !item.coverBlob) return null;
   const headRes = await fetch(`/api/covers/${item.coverHash}`, { method: 'HEAD' });
-  if (headRes.status === 401) throw new AuthRequiredError();
+  if (headRes.status === 401) throw new AuthRequiredError('Sign in required.', 'read');
   if (headRes.status === 404) {
     const putRes = await fetch(`/api/covers/${item.coverHash}`, {
       method: 'PUT',
       headers: { 'Content-Type': item.coverMimeType || 'image/jpeg' },
       body: item.coverBlob,
     });
-    if (putRes.status === 401) throw new AuthRequiredError();
+    await throwIfWriteAuthError(putRes);
     if (!putRes.ok) {
       throw new Error(`Cover upload failed (${putRes.status}).`);
     }
@@ -75,7 +89,7 @@ export async function uploadParsedTrack(
       body: item.file,
       signal: options.signal,
     });
-    if (res.status === 401) throw new AuthRequiredError();
+    await throwIfWriteAuthError(res);
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(err.error || `Upload failed (${res.status}).`);
@@ -93,7 +107,7 @@ export async function uploadParsedTrack(
       }),
       signal: options.signal,
     });
-    if (initRes.status === 401) throw new AuthRequiredError();
+    await throwIfWriteAuthError(initRes);
     if (!initRes.ok) {
       throw new Error(`Failed to initialize multipart upload (${initRes.status}).`);
     }
@@ -119,7 +133,7 @@ export async function uploadParsedTrack(
               signal: options.signal,
             },
           );
-          if (partRes.status === 401) throw new AuthRequiredError();
+          await throwIfWriteAuthError(partRes);
           if (!partRes.ok) {
             throw new Error(`Chunk ${partNumber}/${totalParts} failed (${partRes.status}).`);
           }
@@ -139,7 +153,7 @@ export async function uploadParsedTrack(
           }),
           signal: options.signal,
         });
-        if (completeRes.status === 401) throw new AuthRequiredError();
+        await throwIfWriteAuthError(completeRes);
         if (!completeRes.ok) {
           throw new Error(`Failed to finalize upload (${completeRes.status}).`);
         }

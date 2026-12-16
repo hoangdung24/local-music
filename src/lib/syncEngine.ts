@@ -17,9 +17,15 @@ import {
 } from './db.ts';
 
 export class AuthRequiredError extends Error {
-  constructor(message = 'Sign in required to sync with Cloudflare.') {
+  readonly scope: 'read' | 'upload';
+
+  constructor(
+    message = 'Sign in required to sync with Cloudflare.',
+    scope: 'read' | 'upload' = 'read',
+  ) {
     super(message);
     this.name = 'AuthRequiredError';
+    this.scope = scope;
   }
 }
 

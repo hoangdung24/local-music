@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AppView } from '../../shared/types.ts';
+import { UPLOAD_UI_ENABLED } from '../../lib/features.ts';
 import { buildViewHref, type UrlState } from '../../hooks/useUrlState.ts';
 import { usePlayerStore } from '../../stores/playerStore.ts';
 import { useSyncStore } from '../../stores/syncStore.ts';
@@ -40,7 +41,7 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS: Array<{ view: AppView; label: string; icon: typeof Music2 }> = [
+const ALL_NAV_ITEMS: Array<{ view: AppView; label: string; icon: typeof Music2 }> = [
   { view: 'library', label: 'Songs', icon: Music2 },
   { view: 'albums', label: 'Albums', icon: Disc3 },
   { view: 'artists', label: 'Artists', icon: User },
@@ -49,7 +50,15 @@ const NAV_ITEMS: Array<{ view: AppView; label: string; icon: typeof Music2 }> = 
   { view: 'upload', label: 'Upload', icon: Upload },
 ];
 
-const MOBILE_NAV_VIEWS = new Set<AppView>(['library', 'albums', 'playlists', 'offline', 'upload']);
+const NAV_ITEMS = UPLOAD_UI_ENABLED
+  ? ALL_NAV_ITEMS
+  : ALL_NAV_ITEMS.filter((item) => item.view !== 'upload');
+
+const MOBILE_NAV_VIEWS = new Set<AppView>(
+  UPLOAD_UI_ENABLED
+    ? ['library', 'albums', 'playlists', 'offline', 'upload']
+    : ['library', 'albums', 'playlists', 'offline'],
+);
 
 export function AppShell({ urlState, onNavigate, headingTitle, children }: AppShellProps) {
   const mainHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -330,7 +339,11 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="grid h-[var(--mobile-nav-height)] grid-cols-5 items-center px-1">
+        <ul
+          className={`grid h-[var(--mobile-nav-height)] items-center px-1 ${
+            UPLOAD_UI_ENABLED ? 'grid-cols-5' : 'grid-cols-4'
+          }`}
+        >
           {NAV_ITEMS.filter((i) => MOBILE_NAV_VIEWS.has(i.view)).map(({ view, label, icon: Icon }) => {
             const active = urlState.view === view;
             return (

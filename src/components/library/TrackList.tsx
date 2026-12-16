@@ -261,7 +261,7 @@ interface TrackListProps {
 export function TrackList({
   tracks,
   emptyTitle = 'No Tracks Found',
-  emptySubtitle = 'Upload music to Cloudflare R2 or sync an existing repository to start listening.',
+  emptySubtitle = 'Sync your Cloudflare repository to start listening offline.',
   onNavigateUpload,
   onSyncNow,
 }: TrackListProps) {
@@ -325,7 +325,7 @@ export function TrackList({
       pushToast({ kind: 'success', message: 'Saved track metadata.' });
     } catch (err) {
       if (err instanceof AuthRequiredError) {
-        openAuthDialog();
+        openAuthDialog(err.scope);
       } else {
         setEditError(err instanceof Error ? err.message : 'Failed to save metadata.');
       }
@@ -343,7 +343,7 @@ export function TrackList({
       pushToast({ kind: 'info', message: `Deleted "${target.title}" from Cloudflare.` });
     } catch (err) {
       if (err instanceof AuthRequiredError) {
-        openAuthDialog();
+        openAuthDialog(err.scope);
       } else {
         pushToast({
           kind: 'error',
@@ -365,7 +365,7 @@ export function TrackList({
       pushToast({ kind: 'success', message: `Added to "${pl.name}".` });
     } catch (err) {
       if (err instanceof AuthRequiredError) {
-        openAuthDialog();
+        openAuthDialog(err.scope);
       } else {
         pushToast({
           kind: 'error',

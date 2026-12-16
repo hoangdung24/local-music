@@ -4,8 +4,10 @@ import { useSyncStore } from '../../stores/syncStore.ts';
 
 export function AuthDialog() {
   const open = useSyncStore((s) => s.authDialogOpen);
+  const mode = useSyncStore((s) => s.authDialogMode);
   const closeAuthDialog = useSyncStore((s) => s.closeAuthDialog);
   const login = useSyncStore((s) => s.login);
+  const unlockUploads = useSyncStore((s) => s.unlockUploads);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,17 +31,21 @@ export function AuthDialog() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!passphrase.trim()) {
-      setError('Enter your repository passphrase.');
+      setError(mode === 'upload' ? 'Enter your owner upload key.' : 'Enter your repository passphrase.');
       inputRef.current?.focus();
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      await login(passphrase);
+      if (mode === 'upload') {
+        await unlockUploads(passphrase);
+      } else {
+        await login(passphrase);
+      }
       setPassphrase('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign in failed.');
+      setError(err instanceof Error ? err.message : 'Verification failed.');
       inputRef.current?.focus();
     } finally {
       setSubmitting(false);
@@ -67,10 +73,12 @@ export function AuthDialog() {
             </span>
             <div>
               <h2 id="auth-dialog-title" className="text-lg font-semibold text-foreground">
-                Sign In to Cloudflare Repo
+                {mode === 'upload' ? 'Enter Owner Upload Key' : 'Sign In to Cloudflare Repo'}
               </h2>
               <p className="text-xs text-muted-foreground">
-                Offline playback works without signing in.
+                {mode === 'upload'
+                  ? 'Required for uploading, editing, or deleting tracks.'
+                  : 'Offline playback works without signing in.'}
               </p>
             </div>
           </div>
@@ -87,7 +95,7 @@ export function AuthDialog() {
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
           <div>
             <label htmlFor="repo-passphrase" className="block text-sm font-medium text-foreground">
-              Repository Passphrase
+              {mode === 'upload' ? 'Owner Upload Key' : 'Repository Passphrase'}
             </label>
             <input
               ref={inputRef}
@@ -99,7 +107,7 @@ export function AuthDialog() {
               onChange={(e) => setPassphrase(e.target.value)}
               aria-invalid={error ? 'true' : undefined}
               aria-describedby={error ? 'repo-passphrase-error' : undefined}
-              placeholder="Enter passphrase…"
+              placeholder={mode === 'upload' ? 'Enter owner upload key…' : 'Enter passphrase…'}
               className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground"
             />
             {error && (
@@ -122,7 +130,13 @@ export function AuthDialog() {
               disabled={submitting}
               className="cp-transition min-h-[44px] rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-60"
             >
-              {submitting ? 'Signing In…' : 'Sign In'}
+              {submitting
+                ? mode === 'upload'
+                  ? 'Verifying…'
+                  : 'Signing In…'
+                : mode === 'upload'
+                  ? 'Unlock'
+                  : 'Sign In'}
             </button>
           </div>
         </form>

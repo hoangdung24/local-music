@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AppView } from '../shared/types.ts';
+import { UPLOAD_UI_ENABLED } from '../lib/features.ts';
 
 export interface UrlState {
   view: AppView;
@@ -11,14 +12,11 @@ export interface UrlState {
   action: string | null;
 }
 
-const VALID_VIEWS = new Set<AppView>([
-  'library',
-  'albums',
-  'artists',
-  'playlists',
-  'offline',
-  'upload',
-]);
+const VALID_VIEWS = new Set<AppView>(
+  UPLOAD_UI_ENABLED
+    ? ['library', 'albums', 'artists', 'playlists', 'offline', 'upload']
+    : ['library', 'albums', 'artists', 'playlists', 'offline'],
+);
 
 export function readUrlState(): UrlState {
   const params = new URLSearchParams(window.location.search);

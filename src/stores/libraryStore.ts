@@ -41,6 +41,20 @@ function sortTracks(tracks: LocalTrack[]): LocalTrack[] {
   });
 }
 
+async function throwIfMutationAuthError(res: Response): Promise<void> {
+  if (res.status === 401) {
+    const data = (await res.json().catch(() => ({}))) as { code?: string; error?: string };
+    const scope = data.code === 'UPLOAD_KEY_REQUIRED' ? 'upload' : 'read';
+    throw new AuthRequiredError(data.error || 'Authentication required.', scope);
+  }
+  if (res.status === 503) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(
+      data.error || 'Uploads are disabled on the server. Configure UPLOAD_KEY in Cloudflare Worker secrets.',
+    );
+  }
+}
+
 export const useLibraryStore = create<LibraryState>((set, get) => ({
   tracks: [],
   playlists: [],
@@ -77,7 +91,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch),
     });
-    if (res.status === 401) throw new AuthRequiredError();
+    await throwIfMutationAuthError(res);
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(err.error || 'Failed to update track metadata.');
@@ -96,7 +110,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   deleteRemoteTrack: async (id) => {
     const res = await fetch(`/api/tracks/${id}`, { method: 'DELETE' });
-    if (res.status === 401) throw new AuthRequiredError();
+    await throwIfMutationAuthError(res);
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(err.error || 'Failed to delete track from Cloudflare.');
@@ -112,7 +126,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, trackIds }),
     });
-    if (res.status === 401) throw new AuthRequiredError();
+    await throwIfMutationAuthError(res);
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(err.error || 'Failed to create playlist.');
@@ -129,7 +143,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch),
     });
-    if (res.status === 401) throw new AuthRequiredError();
+    await throwIfMutationAuthError(res);
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(err.error || 'Failed to update playlist.');
@@ -141,7 +155,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   deletePlaylist: async (id) => {
     const res = await fetch(`/api/playlists/${id}`, { method: 'DELETE' });
-    if (res.status === 401) throw new AuthRequiredError();
+    await throwIfMutationAuthError(res);
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(err.error || 'Failed to delete playlist.');

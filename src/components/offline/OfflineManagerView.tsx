@@ -201,7 +201,7 @@ export default function OfflineManagerView() {
               ) : (
                 <button
                   type="button"
-                  onClick={openAuthDialog}
+                  onClick={() => openAuthDialog('read')}
                   className="cp-transition min-h-[40px] rounded-xl bg-secondary px-3.5 py-1.5 text-xs font-semibold text-on-secondary hover:opacity-90"
                 >
                   Sign In to Sync

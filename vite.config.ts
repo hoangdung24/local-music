@@ -63,13 +63,17 @@ export default defineConfig({
             url: '/?view=library&offline=1',
             icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
           },
-          {
-            name: 'Upload Music',
-            short_name: 'Upload',
-            description: 'Upload audio files to Cloudflare R2',
-            url: '/?view=upload',
-            icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
-          },
+          ...(process.env.VITE_ENABLE_UPLOAD_UI === 'true'
+            ? [
+                {
+                  name: 'Upload Music',
+                  short_name: 'Upload',
+                  description: 'Upload audio files to Cloudflare R2',
+                  url: '/?view=upload',
+                  icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
+                },
+              ]
+            : []),
         ],
       },
       workbox: {

@@ -1,5 +1,16 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { CheckCircle2, FileAudio, Loader2, Trash2, Upload, XCircle } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
+import {
+  CheckCircle2,
+  FileAudio,
+  KeyRound,
+  Loader2,
+  Lock,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  XCircle,
+} from 'lucide-react';
 import { formatBytes, formatDuration } from '../../lib/format.ts';
 import { parseAudioFile, type ParsedUploadFile } from '../../lib/metadataParser.ts';
 import { AuthRequiredError } from '../../lib/syncEngine.ts';
@@ -16,17 +27,52 @@ interface UploadQueueItem {
 
 export default function UploadView() {
   const isOnline = useSyncStore((s) => s.isOnline);
+  const authStatus = useSyncStore((s) => s.authStatus);
+  const checkAuth = useSyncStore((s) => s.checkAuth);
+  const unlockUploads = useSyncStore((s) => s.unlockUploads);
+  const lockUploads = useSyncStore((s) => s.lockUploads);
   const pushToast = useSyncStore((s) => s.pushToast);
   const openAuthDialog = useSyncStore((s) => s.openAuthDialog);
   const refreshStorageStats = useSyncStore((s) => s.refreshStorageStats);
   const refreshFromLocal = useLibraryStore((s) => s.refreshFromLocal);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadKeyInputRef = useRef<HTMLInputElement>(null);
+  const [uploadKeyInput, setUploadKeyInput] = useState('');
+  const [uploadKeyError, setUploadKeyError] = useState<string | null>(null);
+  const [unlocking, setUnlocking] = useState(false);
+
   const [items, setItems] = useState<UploadQueueItem[]>([]);
   const [parsing, setParsing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [keepOffline, setKeepOffline] = useState(true);
   const [dragActive, setDragActive] = useState(false);
+
+  useEffect(() => {
+    if (isOnline) {
+      void checkAuth();
+    }
+  }, [isOnline, checkAuth]);
+
+  async function handleUnlockSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!uploadKeyInput.trim()) {
+      setUploadKeyError('Enter your owner upload key.');
+      uploadKeyInputRef.current?.focus();
+      return;
+    }
+    setUnlocking(true);
+    setUploadKeyError(null);
+    try {
+      await unlockUploads(uploadKeyInput);
+      setUploadKeyInput('');
+    } catch (err) {
+      setUploadKeyError(err instanceof Error ? err.message : 'Invalid upload key.');
+      uploadKeyInputRef.current?.focus();
+    } finally {
+      setUnlocking(false);
+    }
+  }
 
   async function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
@@ -111,7 +157,7 @@ export default function UploadView() {
             prev.map((it) => (it.parsed.id === id ? { ...it, status: 'ready', progress: 0 } : it)),
           );
           setUploading(false);
-          openAuthDialog();
+          openAuthDialog(err.scope);
           return;
         }
         const message = err instanceof Error ? err.message : 'Upload failed.';
@@ -136,8 +182,108 @@ export default function UploadView() {
 
   const readyCount = items.filter((it) => it.status === 'ready' || it.status === 'error').length;
 
+  if (!authStatus.uploadConfigured) {
+    return (
+      <section
+        aria-labelledby="upload-disabled-title"
+        className="mx-auto max-w-lg rounded-2xl border border-border bg-card p-6 sm:p-8 text-center"
+      >
+        <span
+          aria-hidden="true"
+          className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/15 text-destructive"
+        >
+          <ShieldAlert size={26} strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <h2 id="upload-disabled-title" className="mt-4 text-lg font-semibold text-foreground">
+          Uploads Disabled on Server
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Anonymous uploads are blocked. Configure <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">UPLOAD_KEY</code>{' '}
+          via <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">wrangler secret put UPLOAD_KEY</code>{' '}
+          (or <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">.dev.vars</code> locally) to enable owner uploads.
+        </p>
+      </section>
+    );
+  }
+
+  if (!authStatus.uploadAuthorized) {
+    return (
+      <section
+        aria-labelledby="upload-gate-title"
+        className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8"
+      >
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-accent"
+          >
+            <KeyRound size={22} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <div>
+            <h2 id="upload-gate-title" className="text-lg font-semibold text-foreground">
+              Owner Upload Key Required
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Anonymous visitors cannot upload tracks to this repository.
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleUnlockSubmit} className="mt-5 space-y-4" noValidate>
+          <div>
+            <label htmlFor="owner-upload-key" className="block text-sm font-medium text-foreground">
+              Owner Upload Key
+            </label>
+            <input
+              ref={uploadKeyInputRef}
+              id="owner-upload-key"
+              name="uploadKey"
+              type="password"
+              autoComplete="current-password"
+              value={uploadKeyInput}
+              onChange={(e) => setUploadKeyInput(e.target.value)}
+              disabled={!isOnline}
+              aria-invalid={uploadKeyError ? 'true' : undefined}
+              aria-describedby={uploadKeyError ? 'owner-upload-key-error' : undefined}
+              placeholder="Enter owner upload key…"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground disabled:opacity-50"
+            />
+            {uploadKeyError && (
+              <p id="owner-upload-key-error" role="alert" className="mt-1.5 text-sm text-destructive">
+                {uploadKeyError}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={!isOnline || unlocking}
+            className="cp-transition inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
+          >
+            <KeyRound size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{unlocking ? 'Verifying…' : 'Unlock Uploads'}</span>
+          </button>
+        </form>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+        <span className="inline-flex items-center gap-2 text-xs font-medium text-accent">
+          <ShieldCheck size={16} strokeWidth={2} aria-hidden="true" />
+          <span>Owner Verified — Uploads Unlocked</span>
+        </span>
+        <button
+          type="button"
+          onClick={() => void lockUploads()}
+          className="cp-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-primary"
+        >
+          <Lock size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span>Lock Uploads</span>
+        </button>
+      </div>
       <div
         onDragOver={(e) => {
           e.preventDefault();

@@ -29,6 +29,7 @@ export interface SyncState {
   isOnline: boolean;
   authStatus: AuthStatus;
   authDialogOpen: boolean;
+  authDialogMode: 'read' | 'upload';
   isSyncing: boolean;
   syncProgress: SyncProgress | null;
   pendingUpdatesCount: number;
@@ -43,7 +44,9 @@ export interface SyncState {
   checkAuth: () => Promise<AuthStatus>;
   login: (passphrase: string) => Promise<void>;
   logout: () => Promise<void>;
-  openAuthDialog: () => void;
+  unlockUploads: (key: string) => Promise<void>;
+  lockUploads: () => Promise<void>;
+  openAuthDialog: (mode?: 'read' | 'upload') => void;
   closeAuthDialog: () => void;
   checkRemoteDiff: () => Promise<void>;
   syncAll: (mode?: 'all' | 'metadata-only') => Promise<void>;
@@ -58,8 +61,14 @@ export interface SyncState {
 
 export const useSyncStore = create<SyncState>((set, get) => ({
   isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
-  authStatus: { authenticated: true, authRequired: false },
+  authStatus: {
+    authenticated: true,
+    authRequired: false,
+    uploadAuthorized: false,
+    uploadConfigured: true,
+  },
   authDialogOpen: false,
+  authDialogMode: 'read',
   isSyncing: false,
   syncProgress: null,
   pendingUpdatesCount: 0,
@@ -142,24 +151,61 @@ export const useSyncStore = create<SyncState>((set, get) => ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ passphrase }),
     });
-    const data = (await res.json().catch(() => ({}))) as { error?: string; authenticated?: boolean };
+    const data = (await res.json().catch(() => ({}))) as Partial<AuthStatus> & { error?: string };
     if (!res.ok) {
       throw new Error(data.error || 'Sign in failed.');
     }
-    set({
-      authStatus: { authenticated: true, authRequired: true },
+    set((s) => ({
+      authStatus: {
+        ...s.authStatus,
+        authenticated: true,
+        authRequired: data.authRequired ?? true,
+        uploadAuthorized: data.uploadAuthorized ?? s.authStatus.uploadAuthorized,
+        uploadConfigured: data.uploadConfigured ?? s.authStatus.uploadConfigured,
+      },
       authDialogOpen: false,
-    });
+    }));
     get().pushToast({ kind: 'success', message: 'Connected to Cloudflare repository.' });
     void get().checkRemoteDiff();
   },
 
   logout: async () => {
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-    set({ authStatus: { authenticated: false, authRequired: true } });
+    set((s) => ({
+      authStatus: { ...s.authStatus, authenticated: false, authRequired: true },
+    }));
   },
 
-  openAuthDialog: () => set({ authDialogOpen: true }),
+  unlockUploads: async (key) => {
+    const res = await fetch('/api/auth/upload-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key }),
+    });
+    const data = (await res.json().catch(() => ({}))) as Partial<AuthStatus> & { error?: string };
+    if (!res.ok) {
+      throw new Error(data.error || 'Invalid owner upload key.');
+    }
+    set((s) => ({
+      authStatus: {
+        ...s.authStatus,
+        uploadAuthorized: true,
+        uploadConfigured: data.uploadConfigured ?? true,
+      },
+      authDialogOpen: false,
+    }));
+    get().pushToast({ kind: 'success', message: 'Owner upload access unlocked.' });
+  },
+
+  lockUploads: async () => {
+    await fetch('/api/auth/upload-logout', { method: 'POST' }).catch(() => {});
+    set((s) => ({
+      authStatus: { ...s.authStatus, uploadAuthorized: false },
+    }));
+    get().pushToast({ kind: 'info', message: 'Uploads locked.' });
+  },
+
+  openAuthDialog: (mode = 'read') => set({ authDialogOpen: true, authDialogMode: mode }),
   closeAuthDialog: () => set({ authDialogOpen: false }),
 
   checkRemoteDiff: async () => {
@@ -180,7 +226,9 @@ export const useSyncStore = create<SyncState>((set, get) => ({
       });
     } catch (err) {
       if (err instanceof AuthRequiredError) {
-        set({ authStatus: { authenticated: false, authRequired: true } });
+        set((s) => ({
+          authStatus: { ...s.authStatus, authenticated: false, authRequired: true },
+        }));
       }
     }
   },
@@ -235,7 +283,11 @@ export const useSyncStore = create<SyncState>((set, get) => ({
     } catch (err) {
       set({ isSyncing: false });
       if (err instanceof AuthRequiredError) {
-        set({ authStatus: { authenticated: false, authRequired: true }, authDialogOpen: true });
+        set((s) => ({
+          authStatus: { ...s.authStatus, authenticated: false, authRequired: true },
+          authDialogOpen: true,
+          authDialogMode: err.scope,
+        }));
         return;
       }
       const message = err instanceof Error ? err.message : 'Sync failed.';
@@ -271,7 +323,11 @@ export const useSyncStore = create<SyncState>((set, get) => ({
     } catch (err) {
       set({ isSyncing: false });
       if (err instanceof AuthRequiredError) {
-        set({ authStatus: { authenticated: false, authRequired: true }, authDialogOpen: true });
+        set((s) => ({
+          authStatus: { ...s.authStatus, authenticated: false, authRequired: true },
+          authDialogOpen: true,
+          authDialogMode: err.scope,
+        }));
         return;
       }
       get().pushToast({

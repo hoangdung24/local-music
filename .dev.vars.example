@@ -1,3 +1,5 @@
-# Optional in local dev; required in production via `wrangler secret put`
+# Required for uploads/edits/deletes (fail-closed if unset)
+UPLOAD_KEY=local-dev-upload-key-change-me
+# Optional: protect read/sync endpoints as well
 APP_PASSPHRASE=local-dev-passphrase
 SESSION_SECRET=local-dev-session-secret-change-in-prod

@@ -70,6 +70,8 @@ export interface UploadMetadata {
 export interface AuthStatus {
   authenticated: boolean;
   authRequired: boolean;
+  uploadAuthorized: boolean;
+  uploadConfigured: boolean;
 }
 
 export interface MultipartInitResponse {

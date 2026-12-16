@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { useUrlState } from './hooks/useUrlState.ts';
 import { audioEngine } from './lib/audioEngine.ts';
+import { UPLOAD_UI_ENABLED } from './lib/features.ts';
 import { useLibraryStore } from './stores/libraryStore.ts';
 import { usePlayerStore } from './stores/playerStore.ts';
 import { useSyncStore } from './stores/syncStore.ts';
@@ -11,7 +12,7 @@ import { TrackList } from './components/library/TrackList.tsx';
 import { AppShell } from './components/layout/AppShell.tsx';
 
 const OfflineManagerView = lazy(() => import('./components/offline/OfflineManagerView.tsx'));
-const UploadView = lazy(() => import('./components/upload/UploadView.tsx'));
+const UploadView = UPLOAD_UI_ENABLED ? lazy(() => import('./components/upload/UploadView.tsx')) : null;
 
 function ViewSkeleton() {
   return (
@@ -91,7 +92,7 @@ export function App() {
         <TrackList
           tracks={filteredTracks}
           onSyncNow={() => void syncAll('all')}
-          onNavigateUpload={() => navigate({ view: 'upload' })}
+          onNavigateUpload={UPLOAD_UI_ENABLED ? () => navigate({ view: 'upload' }) : undefined}
         />
       ) : urlState.view === 'albums' ? (
         <AlbumsView
@@ -115,10 +116,15 @@ export function App() {
         <Suspense fallback={<ViewSkeleton />}>
           <OfflineManagerView />
         </Suspense>
-      ) : (
+      ) : UploadView ? (
         <Suspense fallback={<ViewSkeleton />}>
           <UploadView />
         </Suspense>
+      ) : (
+        <TrackList
+          tracks={filteredTracks}
+          onSyncNow={() => void syncAll('all')}
+        />
       )}
     </AppShell>
   );

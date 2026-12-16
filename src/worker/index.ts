@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { WorkerEnv } from './env.ts';
-import { authRoutes, requireAuth } from './auth.ts';
+import { authRoutes, requireAuth, requireUploadKey } from './auth.ts';
 import { syncRoutes } from './routes/sync.ts';
 import { trackRoutes, uploadRoutes } from './routes/tracks.ts';
 import { coverRoutes } from './routes/covers.ts';
@@ -20,6 +20,17 @@ app.get('/api/health', (c) => {
 app.route('/api/auth', authRoutes);
 
 app.use('/api/*', requireAuth);
+
+// Fail-closed owner upload key enforcement on all mutating endpoints
+app.post('/api/tracks/upload', requireUploadKey);
+app.patch('/api/tracks/:id', requireUploadKey);
+app.delete('/api/tracks/:id', requireUploadKey);
+app.use('/api/uploads/*', requireUploadKey);
+app.put('/api/covers/:hash', requireUploadKey);
+app.post('/api/playlists', requireUploadKey);
+app.patch('/api/playlists/:id', requireUploadKey);
+app.delete('/api/playlists/:id', requireUploadKey);
+
 app.route('/api/sync', syncRoutes);
 app.route('/api/tracks', trackRoutes);
 app.route('/api/uploads', uploadRoutes);

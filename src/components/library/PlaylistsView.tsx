@@ -51,7 +51,7 @@ export function PlaylistsView({
       pushToast({ kind: 'success', message: `Created playlist "${created.name}".` });
     } catch (err) {
       if (err instanceof AuthRequiredError) {
-        openAuthDialog();
+        openAuthDialog(err.scope);
       } else {
         setNameError(err instanceof Error ? err.message : 'Failed to create playlist.');
       }
@@ -70,7 +70,7 @@ export function PlaylistsView({
       pushToast({ kind: 'info', message: 'Playlist deleted.' });
     } catch (err) {
       if (err instanceof AuthRequiredError) {
-        openAuthDialog();
+        openAuthDialog(err.scope);
       } else {
         pushToast({
           kind: 'error',
