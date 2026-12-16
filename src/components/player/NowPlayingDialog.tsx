@@ -105,7 +105,7 @@ export function NowPlayingDialog({ open, onClose }: NowPlayingDialogProps) {
               className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
                 sourceMode === 'offline'
                   ? 'bg-accent/15 text-accent'
-                  : 'bg-secondary/25 text-foreground'
+                  : 'bg-primary text-foreground'
               }`}
             >
               {sourceMode === 'offline' ? (

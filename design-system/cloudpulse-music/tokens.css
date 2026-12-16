@@ -1,5 +1,4 @@
-/* Design Tokens - Auto-generated */
-/* Do not edit directly - modify tokens.json instead */
+/* Design Tokens - Victoria's Secret Editorial Luxury Palette */
 
 /* === PRIMITIVES === */
 :root {
@@ -8,23 +7,23 @@
 
 /* === SEMANTIC === */
 :root {
-  --color-primary: #1E1B4B;
-  --color-on-primary: #FFFFFF;
-  --color-secondary: #4338CA;
+  --color-primary: #FCE6EE;
+  --color-on-primary: #141112;
+  --color-secondary: #141112;
   --color-on-secondary: #FFFFFF;
-  --color-accent: #22C55E;
-  --color-on-accent: #0F172A;
-  --color-background: #0F0F23;
-  --color-foreground: #F8FAFC;
-  --color-card: #1B1B30;
-  --color-card-foreground: #F8FAFC;
-  --color-muted: #27273B;
-  --color-muted-foreground: #94A3B8;
-  --color-border: #312E81;
-  --color-destructive: #EF4444;
-  --color-on-destructive: #000000;
-  --color-ring: #FFFFFF;
-  --font-heading: Righteous, sans-serif;
+  --color-accent: #C91D54;
+  --color-on-accent: #FFFFFF;
+  --color-background: #FFFFFF;
+  --color-foreground: #141112;
+  --color-card: #FFF9FB;
+  --color-card-foreground: #141112;
+  --color-muted: #F8EDF1;
+  --color-muted-foreground: #62555A;
+  --color-border: #E8D4DC;
+  --color-destructive: #B91C1C;
+  --color-on-destructive: #FFFFFF;
+  --color-ring: #141112;
+  --font-heading: Poppins, sans-serif;
   --font-body: Poppins, sans-serif;
   --space-xs: 4px;
   --space-sm: 8px;

@@ -63,10 +63,10 @@ function inRoundedRect(x, y, rx, ry, rw, rh, r) {
 
 function drawIcon(size, maskable = false) {
   const buf = Buffer.alloc(size * size * 4);
-  const bg = [15, 15, 35, 255]; // #0F0F23
-  const border = [49, 46, 129, 255]; // #312E81
-  const indigo = [67, 56, 202, 255]; // #4338CA
-  const green = [34, 197, 94, 255]; // #22C55E
+  const bg = [20, 17, 18, 255]; // #141112
+  const border = [98, 85, 90, 255]; // #62555A
+  const indigo = [252, 230, 238, 255]; // #FCE6EE blush
+  const green = [241, 57, 109, 255]; // #F1396D VS pink
 
   const scale = maskable ? 0.62 : 0.86;
   const offset = (1 - scale) / 2;

@@ -202,7 +202,7 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
           <button
             type="button"
             onClick={() => void handleInstallClick()}
-            className="cp-transition mt-4 flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-secondary bg-primary px-3 py-2 text-xs font-semibold text-foreground hover:bg-secondary"
+            className="cp-transition mt-4 flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-secondary bg-primary px-3 py-2 text-xs font-semibold text-foreground hover:bg-secondary hover:text-on-secondary"
           >
             <Download size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>Install App</span>

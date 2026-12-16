@@ -50,7 +50,7 @@ export function ConfirmDialog({
           <span
             aria-hidden="true"
             className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-              destructive ? 'bg-destructive/15 text-destructive' : 'bg-secondary/25 text-foreground'
+              destructive ? 'bg-destructive/15 text-destructive' : 'bg-primary text-foreground'
             }`}
           >
             <AlertTriangle size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -78,7 +78,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             className={`cp-transition min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold ${
               destructive
-                ? 'bg-destructive text-white hover:opacity-90'
+                ? 'bg-destructive text-on-destructive hover:opacity-90'
                 : 'bg-accent text-on-accent hover:opacity-90'
             }`}
           >

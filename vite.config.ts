@@ -25,8 +25,8 @@ export default defineConfig({
         start_url: '/?source=pwa',
         scope: '/',
         display: 'standalone',
-        background_color: '#0F0F23',
-        theme_color: '#0F0F23',
+        background_color: '#FFFFFF',
+        theme_color: '#FFFFFF',
         categories: ['music', 'entertainment'],
         icons: [
           {

@@ -113,7 +113,7 @@ export function PlayerBar() {
                 className={`hidden items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-flex ${
                   sourceMode === 'offline'
                     ? 'bg-accent/15 text-accent'
-                    : 'bg-secondary/25 text-foreground'
+                    : 'bg-primary text-foreground'
                 }`}
               >
                 {sourceMode === 'offline' ? (

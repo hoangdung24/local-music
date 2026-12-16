@@ -81,7 +81,7 @@ const TrackRow = memo(function TrackRow({
           {isCurrent && (
             <span
               aria-hidden="true"
-              className="absolute inset-0 flex items-center justify-center rounded-lg bg-background/60 text-accent"
+              className="absolute inset-0 flex items-center justify-center rounded-lg bg-secondary/65 text-white"
             >
               <Play size={18} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
             </span>
