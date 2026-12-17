@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T03:38:00.000Z",
+  "title": "Design System: Victoria's Secret Vietnam",
+  "extensions": {
+    "colorMeta": {
+      "blush-pink": {
+        "role": "primary",
+        "displayName": "Blush Pink",
+        "canonical": "#f4c6cf",
+        "tonalRamp": ["#3b1620", "#612535", "#8a384f", "#b65a73", "#e295a6", "#f4c6cf", "#f9e2e7", "#fdf4f6"]
+      },
+      "blush-soft": {
+        "role": "primary",
+        "displayName": "Soft Blush",
+        "canonical": "#f9e2e7",
+        "tonalRamp": ["#3d1c24", "#632f3c", "#8f4859", "#ba6b7e", "#df9aa9", "#f2c6d0", "#f9e2e7", "#fef7f9"]
+      },
+      "blush-hover": {
+        "role": "primary",
+        "displayName": "Blush Hover",
+        "canonical": "#f7d4db",
+        "tonalRamp": ["#3c1922", "#622a38", "#8d4054", "#b86379", "#e094a6", "#f7d4db", "#fbe8ec", "#fef8f9"]
+      },
+      "plum-noir": {
+        "role": "secondary",
+        "displayName": "Plum Noir",
+        "canonical": "#4e3844",
+        "tonalRamp": ["#1f151b", "#35252e", "#4e3844", "#6c5260", "#8d7481", "#b19ca7", "#d7cbd1", "#f4eff2"]
+      },
+      "plum-muted": {
+        "role": "secondary",
+        "displayName": "Plum Muted",
+        "canonical": "#7a6a73",
+        "tonalRamp": ["#262023", "#40373c", "#5c5057", "#7a6a73", "#998a92", "#b9adb3", "#dad3d7", "#f5f3f4"]
+      },
+      "wcag-rose": {
+        "role": "primary",
+        "displayName": "WCAG Rose",
+        "canonical": "#d91560",
+        "tonalRamp": ["#45041c", "#700830", "#a10d46", "#d91560", "#ec4b86", "#f485ad", "#fad4e2", "#fef2f6"]
+      },
+      "berry-promo": {
+        "role": "tertiary",
+        "displayName": "Berry Promo",
+        "canonical": "#af5071",
+        "tonalRamp": ["#3b1724", "#5f273b", "#863a55", "#af5071", "#c97491", "#df9fb5", "#f0cfd9", "#fbf2f5"]
+      },
+      "berry-tint": {
+        "role": "tertiary",
+        "displayName": "Berry Tint",
+        "canonical": "#d8abbb",
+        "tonalRamp": ["#3a222b", "#5c3946", "#835465", "#aa7689", "#c89aaa", "#d8abbb", "#ebd2db", "#faf3f5"]
+      },
+      "champagne-gold": {
+        "role": "tertiary",
+        "displayName": "Champagne Gold",
+        "canonical": "#d4b073",
+        "tonalRamp": ["#392c16", "#5c4824", "#846837", "#ae8a4d", "#d4b073", "#e2c799", "#f0e1c6", "#fbf7ef"]
+      },
+      "champagne-light": {
+        "role": "tertiary",
+        "displayName": "Champagne Light",
+        "canonical": "#f4ebdd",
+        "tonalRamp": ["#363026", "#564d3e", "#7c705c", "#a39681", "#c7bba6", "#e4dacb", "#f4ebdd", "#fcfaf6"]
+      },
+      "champagne-border": {
+        "role": "tertiary",
+        "displayName": "Champagne Border",
+        "canonical": "#ede4d3",
+        "tonalRamp": ["#363024", "#564d3b", "#7c7058", "#a3957c", "#c6ba9f", "#dfd4bf", "#ede4d3", "#fcfaf5"]
+      },
+      "oat-pill": {
+        "role": "tertiary",
+        "displayName": "Oat Pill",
+        "canonical": "#faf5ef",
+        "tonalRamp": ["#35312c", "#544e47", "#797168", "#9f978d", "#c3bbb1", "#e1dbd2", "#f3eee7", "#faf5ef"]
+      },
+      "pink-crimson": {
+        "role": "tertiary",
+        "displayName": "PINK Crimson",
+        "canonical": "#b90022",
+        "tonalRamp": ["#3e0009", "#660011", "#910019", "#b90022", "#dc3d4e", "#ee7b83", "#f8c0c4", "#fef2f3"]
+      },
+      "pink-magenta": {
+        "role": "tertiary",
+        "displayName": "PINK Magenta",
+        "canonical": "#dd0da2",
+        "tonalRamp": ["#430230", "#6e0550", "#9f0874", "#dd0da2", "#ee4ec0", "#f68ed8", "#fbcceb", "#fef2fa"]
+      },
+      "pure-white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#262626", "#454545", "#696969", "#8f8f8f", "#b5b5b5", "#d9d9d9", "#f2f2f2", "#ffffff"]
+      },
+      "surface-snow": {
+        "role": "neutral",
+        "displayName": "Snow Surface",
+        "canonical": "#f9f8f9",
+        "tonalRamp": ["#2c2a2c", "#4b484b", "#6e6a6e", "#938f93", "#b8b4b8", "#dbd8db", "#f0eef0", "#f9f8f9"]
+      },
+      "surface-alabaster": {
+        "role": "neutral",
+        "displayName": "Alabaster Surface",
+        "canonical": "#f7f7f8",
+        "tonalRamp": ["#2b2b2d", "#49494c", "#6c6c70", "#919195", "#b6b6ba", "#d9d9dc", "#efeff1", "#f7f7f8"]
+      },
+      "surface-mist": {
+        "role": "neutral",
+        "displayName": "Mist Surface",
+        "canonical": "#f5f5f6",
+        "tonalRamp": ["#2a2a2c", "#48484b", "#6b6b6f", "#909094", "#b5b5b9", "#d8d8db", "#ededef", "#f5f5f6"]
+      },
+      "hairline-sand": {
+        "role": "neutral",
+        "displayName": "Hairline Sand",
+        "canonical": "#e0dad5",
+        "tonalRamp": ["#322f2c", "#504b47", "#746e68", "#99938c", "#bcb6af", "#d6d0ca", "#e0dad5", "#f8f6f4"]
+      },
+      "border-stone": {
+        "role": "neutral",
+        "displayName": "Border Stone",
+        "canonical": "#958f8f",
+        "tonalRamp": ["#2b2828", "#474343", "#696464", "#8b8585", "#958f8f", "#c2bdbd", "#e3e0e0", "#f6f5f5"]
+      },
+      "ink-taupe": {
+        "role": "neutral",
+        "displayName": "Ink Taupe",
+        "canonical": "#605858",
+        "tonalRamp": ["#241f1f", "#3d3636", "#584f4f", "#605858", "#8f8585", "#b4adad", "#dad5d5", "#f4f2f2"]
+      },
+      "ink-espresso": {
+        "role": "neutral",
+        "displayName": "Espresso Ink",
+        "canonical": "#221d1d",
+        "tonalRamp": ["#161212", "#221d1d", "#3d3535", "#5c5252", "#807575", "#a79e9e", "#d1cbcb", "#f3f1f1"]
+      },
+      "pure-black": {
+        "role": "neutral",
+        "displayName": "Runway Black",
+        "canonical": "#000000",
+        "tonalRamp": ["#000000", "#1c1c1c", "#383838", "#595959", "#7d7d7d", "#a6a6a6", "#d1d1d1", "#f2f2f2"]
+      },
+      "status-positive": {
+        "role": "semantic",
+        "displayName": "Positive Green",
+        "canonical": "#8cc24a",
+        "tonalRamp": ["#233410", "#3a561b", "#567d2a", "#75a63d", "#8cc24a", "#b2d682", "#d7ebc0", "#f9fff1"]
+      },
+      "status-warning": {
+        "role": "semantic",
+        "displayName": "Warning Gold",
+        "canonical": "#d4b073",
+        "tonalRamp": ["#392c16", "#5c4824", "#846837", "#ae8a4d", "#d4b073", "#e2c799", "#f0e1c6", "#fffbf4"]
+      },
+      "status-error": {
+        "role": "semantic",
+        "displayName": "Error Crimson",
+        "canonical": "#ce2b21",
+        "tonalRamp": ["#420b08", "#6c130e", "#9b1e16", "#ce2b21", "#e05b53", "#ed948e", "#f7cac7", "#fff7f6"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Campaign Serif", "purpose": "Hero campaign statements and seasonal feature headlines." },
+      "display-mobile": { "displayName": "Display Mobile Serif", "purpose": "Scaled campaign headlines on 390px mobile viewports." },
+      "headline": { "displayName": "PLP Headline", "purpose": "Category and collection page H1 titles." },
+      "title": { "displayName": "PDP & Bag Title", "purpose": "Product detail headings and shopping bag titles." },
+      "editorial-cta": { "displayName": "Editorial CTA", "purpose": "Calibre campaign and PINK hero call-to-action buttons." },
+      "body": { "displayName": "Body & Prose", "purpose": "Product descriptions, form copy, and legal prose." },
+      "label": { "displayName": "Base Label", "purpose": "Default document text, filter pills, and footer links." },
+      "nav-link": { "displayName": "Primary Navigation", "purpose": "Uppercase tracked top-bar category navigation." },
+      "pink-nav": { "displayName": "PINK Navigation", "purpose": "Condensed uppercase navigation exclusive to PINK sub-brand." }
+    },
+    "shadows": [
+      { "name": "swatch-idle", "value": "0px 0px 0px 0.5px #958f8f", "purpose": "Hairline ring framing unselected 20px circular swatches." },
+      { "name": "swatch-active", "value": "0px 0px 0px 3px #f9f8f9, 0px 0px 0px 4px #221d1d", "purpose": "3px snow gap + 1px espresso outer ring on selected color swatch." },
+      { "name": "floating-fab", "value": "0px 1px 4px 0px #000000", "purpose": "Subtle drop shadow for the 34px floating chat FAB." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Button hover background transitions and swatch ring focus." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "320px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1200px" },
+      { "name": "2xl", "value": "1280px" },
+      { "name": "3xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (ADD TO BAG)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Signature Blush Pink 48px conversion CTA with Plum Noir uppercase text.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">ADD TO BAG</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; height:48px; padding:0 24px; background:#f4c6cf; color:#4e3844; border:1px solid #f4c6cf; border-radius:3px; font-family:'Public Sans',Helvetica,Arial,sans-serif; font-size:15.19px; font-weight:600; line-height:20px; letter-spacing:1.22px; text-transform:uppercase; cursor:pointer; transition:background-color 0.18s cubic-bezier(0.4,0,0.2,1); } .ds-btn-primary:hover { background:#f7d4db; border-color:#f7d4db; } .ds-btn-primary:focus-visible { outline:2px solid #d91560; outline-offset:2px; } .ds-btn-primary:active { background:#f3c6cf; }"
+    },
+    {
+      "name": "PINK Hero CTA",
+      "kind": "button",
+      "refersTo": "button-pink-cta",
+      "description": "High-contrast crimson CTA used on PINK campaign hero banners.",
+      "html": "<button class=\"ds-btn-pink\" type=\"button\">Shop the Latest</button>",
+      "css": ".ds-btn-pink { display:inline-flex; align-items:center; justify-content:center; height:48px; padding:12px 48px; background:#b90022; color:#ffffff; border:none; border-radius:3px; font-family:Calibre,'Libre Franklin',Helvetica,Arial,sans-serif; font-size:13.5px; font-weight:600; line-height:16px; letter-spacing:1.08px; cursor:pointer; transition:opacity 0.18s; } .ds-btn-pink:hover { opacity:0.9; } .ds-btn-pink:focus-visible { outline:2px solid #d91560; outline-offset:2px; } .ds-btn-pink:active { opacity:0.8; }"
+    },
+    {
+      "name": "Filter & Sort Pill",
+      "kind": "chip",
+      "refersTo": "button-filter-pill",
+      "description": "Warm oat pill trigger for PLP filtering and sorting.",
+      "html": "<button class=\"ds-pill-filter\" type=\"button\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M3 6h18M7 12h10M10 18h4\"/></svg><span>Filter &amp; Sort</span></button>",
+      "css": ".ds-pill-filter { display:inline-flex; align-items:center; gap:4px; height:30px; padding:6px 12px 6px 8px; background:#faf5ef; color:#221d1d; border:none; border-radius:9999px; font-family:'Public Sans',Helvetica,Arial,sans-serif; font-size:11px; font-weight:400; line-height:17px; letter-spacing:0.44px; cursor:pointer; transition:background-color 0.18s; } .ds-pill-filter:hover { background:#f4ebdd; } .ds-pill-filter:focus-visible { outline:2px solid #d91560; outline-offset:2px; } .ds-pill-filter:active { background:#ede4d3; }"
+    },
+    {
+      "name": "Search & Form Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "48px floating-label input with 2px crisp bevel and 16px text.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Search…\" aria-label=\"Search\" />",
+      "css": ".ds-input { width:100%; height:48px; padding:18px 40px 8px 12px; background:#f9f8f9; color:#221d1d; border:1px solid #f9f8f9; border-radius:2px; font-family:'Public Sans',Helvetica,Arial,sans-serif; font-size:16px; font-weight:400; line-height:20px; letter-spacing:0.64px; box-sizing:border-box; } .ds-input::placeholder { color:#605858; } .ds-input:hover { border-color:#e0dad5; } .ds-input:focus-visible { outline:2px solid #d91560; outline-offset:1px; background:#ffffff; }"
+    },
+    {
+      "name": "Color Swatch Ring",
+      "kind": "chip",
+      "description": "20px circular swatch showing idle hairline and active double-ring.",
+      "html": "<div class=\"ds-swatches\"><button class=\"ds-swatch ds-swatch-active\" type=\"button\" aria-label=\"Rose Blush\" aria-pressed=\"true\"></button><button class=\"ds-swatch\" type=\"button\" aria-label=\"Espresso\" aria-pressed=\"false\" style=\"background:#221d1d\"></button></div>",
+      "css": ".ds-swatches { display:inline-flex; gap:8px; align-items:center; } .ds-swatch { width:20px; height:20px; border-radius:20px; border:none; background:#f4c6cf; box-shadow:0 0 0 0.5px #958f8f; cursor:pointer; padding:0; } .ds-swatch-active { box-shadow:0 0 0 3px #f9f8f9, 0 0 0 4px #221d1d; } .ds-swatch:hover { transform:scale(1.06); } .ds-swatch:focus-visible { outline:2px solid #d91560; outline-offset:3px; }"
+    },
+    {
+      "name": "PLP Product Card",
+      "kind": "card",
+      "refersTo": "card-product",
+      "description": "Sharp-cornered 0px flat product card with Top Seller tag and berry promo line.",
+      "html": "<article class=\"ds-product-card\"><div class=\"ds-product-media\"><span class=\"ds-tag-seller\">Top Seller</span></div><div class=\"ds-product-meta\"><p class=\"ds-promo-line\">Limited Time Offer</p><h3 class=\"ds-product-title\">Dream Angels Wicked Unlined Bra</h3><p class=\"ds-product-price\">₫ 1,981,675</p></div></article>",
+      "css": ".ds-product-card { width:293.5px; background:#ffffff; color:#221d1d; border-radius:0; font-family:'Public Sans',Helvetica,Arial,sans-serif; } .ds-product-media { position:relative; aspect-ratio:3/4; background:#f5f5f6; } .ds-tag-seller { position:absolute; top:10px; left:10px; background:#ffffff; color:#221d1d; padding:3px 8px; font-size:10px; font-weight:600; letter-spacing:0.44px; } .ds-product-meta { padding:10px 4px; } .ds-promo-line { margin:0 0 4px; font-size:9.48px; line-height:12px; letter-spacing:0.48px; color:#af5071; } .ds-product-title { margin:0 0 4px; font-size:12px; font-weight:400; line-height:17px; } .ds-product-price { margin:0; font-size:12px; font-weight:600; }"
+    },
+    {
+      "name": "Primary Navigation Bar",
+      "kind": "nav",
+      "description": "Uppercase tracked category bar in Public Sans 12px.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\">NEW!</a><a class=\"ds-nav-link ds-nav-active\" href=\"#\">BRAS</a><a class=\"ds-nav-link\" href=\"#\">PANTIES</a><a class=\"ds-nav-link\" href=\"#\">BEAUTY</a></nav>",
+      "css": ".ds-nav { display:flex; gap:20px; align-items:center; background:#ffffff; padding:8px 16px; border-bottom:1px solid #e0dad5; } .ds-nav-link { font-family:'Public Sans',Helvetica,Arial,sans-serif; font-size:12px; font-weight:400; line-height:20px; letter-spacing:1.92px; text-transform:uppercase; color:#221d1d; text-decoration:none; padding:4px; border-bottom:2px solid transparent; } .ds-nav-link:hover, .ds-nav-active { border-bottom-color:#221d1d; } .ds-nav-link:focus-visible { outline:2px solid #d91560; outline-offset:2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Editorial Boudoir",
+    "overview": "Victoria's Secret Vietnam (victoriassecret.com/vn/, powered internally by the Prism design token architecture) pairs high-fashion magazine editorial restraint with tactile, conversion-focused e-commerce precision. Pure white gallery space and hairline-separated 4-column product photography dominate the canvas, allowing garment silhouettes and skin tones to carry visual weight without decorative chrome or drop shadows.\n\nWarmth and brand signature arrive through disciplined blush-pink (#f4c6cf), deep plum-noir (#4e3844), and warm champagne-cream (#f4ebdd / #faf5ef) surfaces rather than heavy gradients or saturated fills. Under the PINK sub-brand (/vn/pink), the tone pivots sharper and sportier: condensed PinkSans uppercase navigation, runway black (#000000), and punchy crimson (#b90022) hero CTAs replace soft blush and serif elegance.",
+    "keyCharacteristics": [
+      "Zero-shadow flat hierarchy: Structural separation relies on whitespace, 2px hairline product grids, and 1px borders (#e0dad5, #ede4d3, #958f8f) rather than box shadows.",
+      "Tri-voice typography: VictoriaTwoDisplay serif for romantic campaign headlines, Public Sans for clean tracked UI/navigation, and Calibre for editorial captions and promo CTAs.",
+      "Blush-on-Plum primary conversion: Signature ADD TO BAG and checkout CTAs pair #f4c6cf fills with #4e3844 uppercase text at a consistent 48px height and subtle 3px corner radius.",
+      "Multi-page coverage (15 audited pages + mobile): Synthesized from live computed styles across Homepage (desktop 1440×900 & mobile 390×844), Bras PLP, Panties PLP, Lingerie PLP, Beauty PLP, PINK sub-brand, New Arrivals, Sale, Apparel PDP, Beauty PDP, Search Results, Shopping Bag/Checkout, Account Sign In, Email Signup, and Terms & Editorial."
+    ],
+    "rules": [
+      {
+        "name": "The Blush-on-Plum Conversion Rule",
+        "section": "colors",
+        "body": "Reserve Blush Pink (#f4c6cf) fills with Plum Noir (#4e3844) text for primary 48px conversion CTAs (ADD TO BAG, SIGN IN, CONTINUE) so interactive actions feel unmistakably Victoria's Secret without competing with editorial photography."
+      },
+      {
+        "name": "The Flat Grid Rule",
+        "section": "colors",
+        "body": "Product cards sit directly on #ffffff separated by a 2px column gap (32px row gap) with 0px border radius and none box shadow—never wrap PLP product cards in tinted boxes or elevated cards."
+      },
+      {
+        "name": "The Hairline Over Shadow Rule",
+        "section": "elevation",
+        "body": "Never add ambient card shadows to product tiles or form containers; reserve box-shadow strictly for circular swatch selection rings and floating utility triggers."
+      }
+    ],
+    "dos": [
+      "Do use 16px font size on all <input> and <select> controls (48px height, 2px radius) to match the live forms and prevent mobile zoom.",
+      "Do pair #f4c6cf primary CTA fills with #4e3844 text (ADD TO BAG, CONTINUE, SIGN IN) and #f7d4db hover states.",
+      "Do keep PLP product grids tight (2px column gap, 32px row gap, 0px card radius, none shadow) inside the 1180px content frame.",
+      "Do indicate selected swatches with the exact double-ring (0px 0px 0px 3px #f9f8f9, 0px 0px 0px 4px #221d1d) and focus rings with #d91560."
+    ],
+    "donts": [
+      "Don't put #ffffff text on #f4c6cf (Blush Pink)—contrast fails WCAG AA; always use #4e3844 (Plum Noir) or #221d1d (Espresso).",
+      "Don't apply drop shadows to product cards, inputs, or modals; reserve box-shadow for swatch rings and floating utility buttons (0px 1px 4px #000000).",
+      "Don't mix Core VS VictoriaTwoDisplay serif headlines with PINK's condensed PinkSans / #b90022 palette on the same surface.",
+      "Don't round product card images on PLP grids (0px radius); reserve 10px radius for 120px category carousel tiles and 9999px for filter pills."
+    ]
+  }
+}
