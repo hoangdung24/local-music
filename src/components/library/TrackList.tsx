@@ -59,6 +59,9 @@ const TrackRow = memo(function TrackRow({
 
   return (
     <li
+      // content-visibility: auto applies paint containment, which clips the
+      // absolutely-positioned actions menu. Disable it while the menu is open.
+      style={menuOpen ? { contentVisibility: 'visible' } : undefined}
       className={`track-row-virtual cp-transition group relative flex items-center gap-3 border-l-2 px-3 py-2.5 ${
         isCurrent
           ? 'border-l-secondary bg-primary-soft'
