@@ -35,8 +35,6 @@ describe('computeSyncDiff', () => {
         makeTrack('t2', { coverKey: 'cov1', sizeBytes: 2500 }),
       ],
       deletedTrackIds: ['t-old'],
-      playlists: [],
-      deletedPlaylistIds: [],
       totalBytes: 3500,
     };
 
@@ -58,8 +56,6 @@ describe('computeSyncDiff', () => {
       serverTime: '2026-01-02T00:00:00.000Z',
       tracks: [makeTrack('t1', { sizeBytes: 4000 })],
       deletedTrackIds: [],
-      playlists: [],
-      deletedPlaylistIds: [],
       totalBytes: 4000,
     };
 
@@ -77,8 +73,6 @@ describe('computeSyncDiff', () => {
       serverTime: '2026-01-02T00:00:00.000Z',
       tracks: [makeTrack('t1', { sizeBytes: 1000 }), makeTrack('t2', { sizeBytes: 2000 })],
       deletedTrackIds: [],
-      playlists: [],
-      deletedPlaylistIds: [],
       totalBytes: 3000,
     };
 

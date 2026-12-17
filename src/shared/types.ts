@@ -2,7 +2,7 @@ export type OfflineStatus = 'remote' | 'queued' | 'downloading' | 'synced' | 'er
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
-export type AppView = 'library' | 'albums' | 'artists' | 'playlists' | 'offline' | 'upload';
+export type AppView = 'library' | 'offline' | 'upload';
 
 export interface Track {
   id: string;
@@ -32,22 +32,10 @@ export interface LocalTrack extends Track {
   lastError?: string;
 }
 
-export interface Playlist {
-  id: string;
-  name: string;
-  description: string;
-  trackIds: string[];
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface SyncManifest {
   serverTime: string;
   tracks: Track[];
   deletedTrackIds: string[];
-  playlists: Playlist[];
-  deletedPlaylistIds: string[];
   totalBytes: number;
 }
 

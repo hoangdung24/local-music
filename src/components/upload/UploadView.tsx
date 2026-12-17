@@ -186,21 +186,24 @@ export default function UploadView() {
     return (
       <section
         aria-labelledby="upload-disabled-title"
-        className="mx-auto max-w-lg rounded-2xl border border-border bg-card p-6 sm:p-8 text-center"
+        className="mx-auto max-w-lg rounded-[3px] border border-border bg-card p-6 text-center sm:p-8"
       >
         <span
           aria-hidden="true"
-          className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/15 text-destructive"
+          className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-[3px] bg-destructive/10 text-destructive"
         >
           <ShieldAlert size={26} strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <h2 id="upload-disabled-title" className="mt-4 text-lg font-semibold text-foreground">
+        <h2
+          id="upload-disabled-title"
+          className="mt-4 text-[1.068rem] font-semibold tracking-[0.04em] text-foreground"
+        >
           Uploads Disabled on Server
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Anonymous uploads are blocked. Configure <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">UPLOAD_KEY</code>{' '}
-          via <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">wrangler secret put UPLOAD_KEY</code>{' '}
-          (or <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">.dev.vars</code> locally) to enable owner uploads.
+          Anonymous uploads are blocked. Configure <code className="rounded-[2px] bg-surface-mist px-1.5 py-0.5 text-foreground">UPLOAD_KEY</code>{' '}
+          via <code className="rounded-[2px] bg-surface-mist px-1.5 py-0.5 text-foreground">wrangler secret put UPLOAD_KEY</code>{' '}
+          (or <code className="rounded-[2px] bg-surface-mist px-1.5 py-0.5 text-foreground">.dev.vars</code> locally) to enable owner uploads.
         </p>
       </section>
     );
@@ -210,17 +213,20 @@ export default function UploadView() {
     return (
       <section
         aria-labelledby="upload-gate-title"
-        className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8"
+        className="mx-auto max-w-[408px] rounded-[3px] border border-border bg-card p-6 sm:p-8"
       >
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-accent"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[3px] bg-primary-soft text-on-primary"
           >
             <KeyRound size={22} strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div>
-            <h2 id="upload-gate-title" className="text-lg font-semibold text-foreground">
+            <h2
+              id="upload-gate-title"
+              className="text-[1.068rem] font-semibold tracking-[0.04em] text-foreground"
+            >
               Owner Upload Key Required
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -231,7 +237,10 @@ export default function UploadView() {
 
         <form onSubmit={handleUnlockSubmit} className="mt-5 space-y-4" noValidate>
           <div>
-            <label htmlFor="owner-upload-key" className="block text-sm font-medium text-foreground">
+            <label
+              htmlFor="owner-upload-key"
+              className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground"
+            >
               Owner Upload Key
             </label>
             <input
@@ -246,7 +255,7 @@ export default function UploadView() {
               aria-invalid={uploadKeyError ? 'true' : undefined}
               aria-describedby={uploadKeyError ? 'owner-upload-key-error' : undefined}
               placeholder="Enter owner upload key…"
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground disabled:opacity-50"
+              className="mt-1.5 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3.5 text-base text-foreground placeholder:text-muted-foreground disabled:opacity-50"
             />
             {uploadKeyError && (
               <p id="owner-upload-key-error" role="alert" className="mt-1.5 text-sm text-destructive">
@@ -258,7 +267,7 @@ export default function UploadView() {
           <button
             type="submit"
             disabled={!isOnline || unlocking}
-            className="cp-transition inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
+            className="cp-transition inline-flex h-12 w-full items-center justify-center gap-2 rounded-[3px] bg-primary px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-on-primary hover:bg-primary-hover disabled:opacity-50"
           >
             <KeyRound size={18} strokeWidth={2} aria-hidden="true" />
             <span>{unlocking ? 'Verifying…' : 'Unlock Uploads'}</span>
@@ -270,15 +279,15 @@ export default function UploadView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
-        <span className="inline-flex items-center gap-2 text-xs font-medium text-accent">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-border bg-primary-soft px-4 py-3">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold text-on-primary">
           <ShieldCheck size={16} strokeWidth={2} aria-hidden="true" />
           <span>Owner Verified — Uploads Unlocked</span>
         </span>
         <button
           type="button"
           onClick={() => void lockUploads()}
-          className="cp-transition inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-primary"
+          className="cp-transition inline-flex h-10 items-center gap-1.5 rounded-[3px] border border-secondary bg-background px-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-secondary hover:bg-primary"
         >
           <Lock size={14} strokeWidth={1.75} aria-hidden="true" />
           <span>Lock Uploads</span>
@@ -291,8 +300,8 @@ export default function UploadView() {
         }}
         onDragLeave={() => setDragActive(false)}
         onDrop={handleDrop}
-        className={`cp-transition rounded-2xl border-2 border-dashed p-8 text-center ${
-          dragActive ? 'border-accent bg-primary/60' : 'border-border bg-card'
+        className={`cp-transition rounded-[3px] border-2 border-dashed p-8 text-center ${
+          dragActive ? 'border-secondary bg-primary-soft' : 'border-border-strong bg-card'
         }`}
       >
         <input
@@ -307,11 +316,11 @@ export default function UploadView() {
         <div className="mx-auto flex max-w-md flex-col items-center">
           <span
             aria-hidden="true"
-            className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-accent"
+            className="inline-flex h-14 w-14 items-center justify-center rounded-[3px] border border-champagne-border bg-oat text-secondary"
           >
             <Upload size={26} strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <h2 className="mt-4 text-lg font-semibold text-foreground">
+          <h2 className="mt-4 text-lg font-semibold tracking-[0.04em] text-foreground">
             Upload Music to Cloudflare R2
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
@@ -321,7 +330,7 @@ export default function UploadView() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="cp-transition mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:opacity-90"
+            className="cp-transition mt-5 inline-flex h-12 items-center gap-2 rounded-[3px] bg-primary px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-on-primary hover:bg-primary-hover"
           >
             <FileAudio size={18} strokeWidth={2} aria-hidden="true" />
             <span>{parsing ? 'Reading Audio Tags…' : 'Select Audio Files'}</span>
@@ -331,7 +340,7 @@ export default function UploadView() {
 
       {items.length > 0 && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[3px] border border-border bg-card p-4">
             <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-foreground">
               <input
                 type="checkbox"
@@ -346,7 +355,7 @@ export default function UploadView() {
               type="button"
               disabled={!isOnline || uploading || readyCount === 0}
               onClick={() => void handleUploadAll()}
-              className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-40"
+              className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] bg-primary px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-on-primary hover:bg-primary-hover disabled:opacity-40"
             >
               {uploading ? (
                 <Loader2 size={18} strokeWidth={2} className="animate-spin" aria-hidden="true" />
@@ -363,7 +372,7 @@ export default function UploadView() {
             {items.map(({ parsed, status, progress, errorMessage }) => (
               <li
                 key={parsed.id}
-                className="rounded-2xl border border-border bg-card p-4 space-y-3"
+                className="space-y-3 rounded-[3px] border border-border bg-card p-4"
               >
                 <div className="flex items-start gap-3.5">
                   {parsed.coverPreviewUrl ? (
@@ -372,20 +381,23 @@ export default function UploadView() {
                       alt=""
                       width={56}
                       height={56}
-                      className="h-14 w-14 shrink-0 rounded-xl object-cover border border-border"
+                      className="h-14 w-14 shrink-0 rounded-none border border-border object-cover"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary text-muted-foreground"
+                      className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-none border border-border bg-surface-mist text-muted-foreground"
                     >
                       <FileAudio size={22} strokeWidth={1.75} aria-hidden="true" />
                     </span>
                   )}
 
-                  <div className="min-w-0 flex-1 grid gap-2.5 sm:grid-cols-3">
+                  <div className="grid min-w-0 flex-1 gap-2.5 sm:grid-cols-3">
                     <div>
-                      <label htmlFor={`up-title-${parsed.id}`} className="block text-[11px] text-muted-foreground">
+                      <label
+                        htmlFor={`up-title-${parsed.id}`}
+                        className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+                      >
                         Title
                       </label>
                       <input
@@ -394,11 +406,14 @@ export default function UploadView() {
                         value={parsed.title}
                         disabled={status !== 'ready' && status !== 'error'}
                         onChange={(e) => updateItemMeta(parsed.id, { title: e.target.value })}
-                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-border bg-muted px-2.5 text-base sm:text-sm text-foreground disabled:opacity-60"
+                        className="mt-0.5 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3 text-base text-foreground disabled:opacity-60"
                       />
                     </div>
                     <div>
-                      <label htmlFor={`up-artist-${parsed.id}`} className="block text-[11px] text-muted-foreground">
+                      <label
+                        htmlFor={`up-artist-${parsed.id}`}
+                        className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+                      >
                         Artist
                       </label>
                       <input
@@ -407,11 +422,14 @@ export default function UploadView() {
                         value={parsed.artist}
                         disabled={status !== 'ready' && status !== 'error'}
                         onChange={(e) => updateItemMeta(parsed.id, { artist: e.target.value })}
-                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-border bg-muted px-2.5 text-base sm:text-sm text-foreground disabled:opacity-60"
+                        className="mt-0.5 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3 text-base text-foreground disabled:opacity-60"
                       />
                     </div>
                     <div>
-                      <label htmlFor={`up-album-${parsed.id}`} className="block text-[11px] text-muted-foreground">
+                      <label
+                        htmlFor={`up-album-${parsed.id}`}
+                        className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+                      >
                         Album
                       </label>
                       <input
@@ -420,7 +438,7 @@ export default function UploadView() {
                         value={parsed.album}
                         disabled={status !== 'ready' && status !== 'error'}
                         onChange={(e) => updateItemMeta(parsed.id, { album: e.target.value })}
-                        className="mt-0.5 min-h-[40px] w-full rounded-lg border border-border bg-muted px-2.5 text-base sm:text-sm text-foreground disabled:opacity-60"
+                        className="mt-0.5 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3 text-base text-foreground disabled:opacity-60"
                       />
                     </div>
                   </div>
@@ -430,7 +448,7 @@ export default function UploadView() {
                     disabled={status === 'uploading'}
                     onClick={() => removeItem(parsed.id)}
                     aria-label={`Remove ${parsed.title} from upload list`}
-                    className="cp-transition inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-destructive disabled:opacity-30"
+                    className="cp-transition inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] text-muted-foreground hover:bg-muted hover:text-destructive disabled:opacity-30"
                   >
                     <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -443,13 +461,13 @@ export default function UploadView() {
                   </span>
 
                   {status === 'done' && (
-                    <span className="inline-flex items-center gap-1 font-medium text-accent">
+                    <span className="inline-flex items-center gap-1 font-semibold text-promo">
                       <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
                       <span>Uploaded</span>
                     </span>
                   )}
                   {status === 'duplicate' && (
-                    <span className="inline-flex items-center gap-1 font-medium text-accent">
+                    <span className="inline-flex items-center gap-1 font-semibold text-promo">
                       <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
                       <span>Already in Repo (Deduplicated)</span>
                     </span>
@@ -466,7 +484,7 @@ export default function UploadView() {
                 </div>
 
                 {status === 'uploading' && (
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-mist">
                     <div
                       className="h-full bg-accent transition-[width] duration-150"
                       style={{ width: `${progress}%` }}

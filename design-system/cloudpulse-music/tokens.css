@@ -1,40 +1,81 @@
-/* Design Tokens - Victoria's Secret Editorial Luxury Palette */
+/* Design Tokens - Victoria's Secret Vietnam (Prism System) */
 
 /* === PRIMITIVES === */
 :root {
-
+  --vs-blush-pink: #f4c6cf;
+  --vs-blush-soft: #f9e2e7;
+  --vs-blush-hover: #f7d4db;
+  --vs-plum-noir: #4e3844;
+  --vs-plum-muted: #7a6a73;
+  --vs-wcag-rose: #d91560;
+  --vs-berry-promo: #af5071;
+  --vs-berry-tint: #d8abbb;
+  --vs-champagne-gold: #d4b073;
+  --vs-champagne-light: #f4ebdd;
+  --vs-champagne-border: #ede4d3;
+  --vs-oat-pill: #faf5ef;
+  --vs-pure-white: #ffffff;
+  --vs-surface-snow: #f9f8f9;
+  --vs-surface-alabaster: #f7f7f8;
+  --vs-surface-mist: #f5f5f6;
+  --vs-hairline-sand: #e0dad5;
+  --vs-border-stone: #958f8f;
+  --vs-ink-taupe: #605858;
+  --vs-ink-espresso: #221d1d;
+  --vs-pure-black: #000000;
+  --vs-status-positive: #8cc24a;
+  --vs-status-warning: #d4b073;
+  --vs-status-error: #ce2b21;
 }
 
 /* === SEMANTIC === */
 :root {
-  --color-primary: #FCE6EE;
-  --color-on-primary: #141112;
-  --color-secondary: #141112;
-  --color-on-secondary: #FFFFFF;
-  --color-accent: #C91D54;
-  --color-on-accent: #FFFFFF;
-  --color-background: #FFFFFF;
-  --color-foreground: #141112;
-  --color-card: #FFF9FB;
-  --color-card-foreground: #141112;
-  --color-muted: #F8EDF1;
-  --color-muted-foreground: #62555A;
-  --color-border: #E8D4DC;
-  --color-destructive: #B91C1C;
-  --color-on-destructive: #FFFFFF;
-  --color-ring: #141112;
-  --font-heading: Poppins, sans-serif;
-  --font-body: Poppins, sans-serif;
+  --color-primary: var(--vs-blush-pink);
+  --color-primary-hover: var(--vs-blush-hover);
+  --color-primary-soft: var(--vs-blush-soft);
+  --color-on-primary: var(--vs-plum-noir);
+  --color-secondary: var(--vs-plum-noir);
+  --color-secondary-hover: var(--vs-plum-muted);
+  --color-on-secondary: var(--vs-pure-white);
+  --color-accent: var(--vs-wcag-rose);
+  --color-on-accent: var(--vs-pure-white);
+  --color-promo: var(--vs-berry-promo);
+  --color-champagne: var(--vs-champagne-light);
+  --color-champagne-border: var(--vs-champagne-border);
+  --color-oat: var(--vs-oat-pill);
+  --color-background: var(--vs-pure-white);
+  --color-foreground: var(--vs-ink-espresso);
+  --color-card: var(--vs-surface-alabaster);
+  --color-card-foreground: var(--vs-ink-espresso);
+  --color-surface-snow: var(--vs-surface-snow);
+  --color-surface-mist: var(--vs-surface-mist);
+  --color-muted: var(--vs-surface-mist);
+  --color-muted-foreground: var(--vs-ink-taupe);
+  --color-border: var(--vs-hairline-sand);
+  --color-border-strong: var(--vs-border-stone);
+  --color-destructive: var(--vs-status-error);
+  --color-on-destructive: var(--vs-pure-white);
+  --color-positive: var(--vs-status-positive);
+  --color-warning: var(--vs-status-warning);
+  --color-ring: var(--vs-wcag-rose);
+  --font-heading: "Public Sans", "PublicSans", Helvetica, Arial, sans-serif;
+  --font-body: "Public Sans", "PublicSans", Helvetica, Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --radius-none: 0px;
+  --radius-input: 2px;
+  --radius-control: 3px;
+  --radius-card: 10px;
+  --radius-pill: 9999px;
+  --space-grid-col: 2px;
   --space-xs: 4px;
   --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --space-3xl: 64px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
 }
 
 /* === COMPONENTS === */
 :root {
-
 }

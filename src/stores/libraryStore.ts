@@ -1,19 +1,15 @@
 import { create } from 'zustand';
-import type { LocalTrack, Playlist } from '../shared/types.ts';
+import type { LocalTrack } from '../shared/types.ts';
 import { deleteAudio } from '../lib/audioCache.ts';
 import {
-  deleteLocalPlaylist,
   deleteLocalTracks,
-  getAllLocalPlaylists,
   getAllLocalTracks,
-  putLocalPlaylist,
   putLocalTrack,
 } from '../lib/db.ts';
 import { AuthRequiredError } from '../lib/syncEngine.ts';
 
 export interface LibraryState {
   tracks: LocalTrack[];
-  playlists: Playlist[];
   hydrated: boolean;
 
   initFromLocal: () => Promise<void>;
@@ -24,9 +20,6 @@ export interface LibraryState {
     patch: { title: string; artist: string; album: string; year: number | null; trackNumber: number | null },
   ) => Promise<void>;
   deleteRemoteTrack: (id: string) => Promise<void>;
-  createPlaylist: (name: string, trackIds?: string[]) => Promise<Playlist>;
-  updatePlaylist: (id: string, patch: { name?: string; trackIds?: string[] }) => Promise<void>;
-  deletePlaylist: (id: string) => Promise<void>;
 }
 
 function sortTracks(tracks: LocalTrack[]): LocalTrack[] {
@@ -57,29 +50,20 @@ async function throwIfMutationAuthError(res: Response): Promise<void> {
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
   tracks: [],
-  playlists: [],
   hydrated: false,
 
   initFromLocal: async () => {
-    const [tracks, playlists] = await Promise.all([
-      getAllLocalTracks(),
-      getAllLocalPlaylists(),
-    ]);
+    const tracks = await getAllLocalTracks();
     set({
       tracks: sortTracks(tracks),
-      playlists: [...playlists].sort((a, b) => a.name.localeCompare(b.name)),
       hydrated: true,
     });
   },
 
   refreshFromLocal: async () => {
-    const [tracks, playlists] = await Promise.all([
-      getAllLocalTracks(),
-      getAllLocalPlaylists(),
-    ]);
+    const tracks = await getAllLocalTracks();
     set({
       tracks: sortTracks(tracks),
-      playlists: [...playlists].sort((a, b) => a.name.localeCompare(b.name)),
     });
   },
 
@@ -117,50 +101,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     }
     await deleteAudio(id);
     await deleteLocalTracks([id]);
-    await get().refreshFromLocal();
-  },
-
-  createPlaylist: async (name, trackIds = []) => {
-    const res = await fetch('/api/playlists', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, trackIds }),
-    });
-    await throwIfMutationAuthError(res);
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(err.error || 'Failed to create playlist.');
-    }
-    const data = (await res.json()) as { playlist: Playlist };
-    await putLocalPlaylist(data.playlist);
-    await get().refreshFromLocal();
-    return data.playlist;
-  },
-
-  updatePlaylist: async (id, patch) => {
-    const res = await fetch(`/api/playlists/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    });
-    await throwIfMutationAuthError(res);
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(err.error || 'Failed to update playlist.');
-    }
-    const data = (await res.json()) as { playlist: Playlist };
-    await putLocalPlaylist(data.playlist);
-    await get().refreshFromLocal();
-  },
-
-  deletePlaylist: async (id) => {
-    const res = await fetch(`/api/playlists/${id}`, { method: 'DELETE' });
-    await throwIfMutationAuthError(res);
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(err.error || 'Failed to delete playlist.');
-    }
-    await deleteLocalPlaylist(id);
     await get().refreshFromLocal();
   },
 }));

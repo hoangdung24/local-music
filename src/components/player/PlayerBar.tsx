@@ -79,7 +79,7 @@ export function PlayerBar() {
         aria-label="Audio player"
         className="fixed inset-x-0 bottom-[calc(var(--mobile-nav-height)+env(safe-area-inset-bottom))] z-30 border-t border-border bg-card px-4 py-3 md:bottom-0 md:pl-[240px]"
       >
-        <div className="mx-auto flex h-[56px] max-w-6xl items-center justify-between text-sm text-muted-foreground">
+        <div className="mx-auto flex h-[56px] max-w-[1180px] items-center justify-between text-sm text-muted-foreground">
           <span>Select any synced or cloud track to start listening.</span>
         </div>
       </footer>
@@ -92,16 +92,16 @@ export function PlayerBar() {
         aria-label="Audio player"
         className="fixed inset-x-0 bottom-[calc(var(--mobile-nav-height)+env(safe-area-inset-bottom))] z-30 border-t border-border bg-card px-3 py-2 md:bottom-0 md:px-6 md:py-2.5 md:pl-[256px]"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3">
           {/* Track identity */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={() => setNowPlayingOpen(true)}
               aria-label={`Open Now Playing for ${track.title}`}
-              className="cp-transition flex min-w-0 items-center gap-3 rounded-xl p-1 text-left hover:bg-muted"
+              className="cp-transition flex min-w-0 items-center gap-3 rounded-[3px] p-1 text-left hover:bg-muted"
             >
-              <CoverArt coverKey={track.coverKey} size={46} priority alt="" />
+              <CoverArt coverKey={track.coverKey} size={46} priority rounded="none" alt="" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">{track.title}</p>
                 <p className="truncate text-xs text-muted-foreground">{track.artist}</p>
@@ -110,10 +110,10 @@ export function PlayerBar() {
 
             {sourceMode && (
               <span
-                className={`hidden items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-flex ${
+                className={`hidden items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] sm:inline-flex ${
                   sourceMode === 'offline'
-                    ? 'bg-accent/15 text-accent'
-                    : 'bg-primary text-foreground'
+                    ? 'bg-primary-soft text-on-primary'
+                    : 'bg-champagne text-foreground'
                 }`}
               >
                 {sourceMode === 'offline' ? (
@@ -135,7 +135,9 @@ export function PlayerBar() {
                 aria-label="Shuffle queue"
                 aria-pressed={isShuffle}
                 className={`cp-transition hidden h-11 w-11 items-center justify-center rounded-full sm:inline-flex ${
-                  isShuffle ? 'text-accent bg-accent/15' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  isShuffle
+                    ? 'bg-oat text-foreground cp-swatch-ring-active'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
                 <Shuffle size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -154,7 +156,9 @@ export function PlayerBar() {
                 type="button"
                 onClick={togglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent text-on-accent hover:opacity-90"
+                className={`cp-transition inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover ${
+                  isPlaying ? 'cp-swatch-ring-active' : ''
+                }`}
               >
                 {isPlaying ? (
                   <Pause size={20} strokeWidth={2} aria-hidden="true" />
@@ -178,7 +182,7 @@ export function PlayerBar() {
                 aria-label={`Repeat mode: ${repeatMode}`}
                 className={`cp-transition hidden h-11 w-11 items-center justify-center rounded-full sm:inline-flex ${
                   repeatMode !== 'off'
-                    ? 'text-accent bg-accent/15'
+                    ? 'bg-oat text-foreground cp-swatch-ring-active'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >

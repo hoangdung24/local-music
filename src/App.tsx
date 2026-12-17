@@ -5,9 +5,6 @@ import { UPLOAD_UI_ENABLED } from './lib/features.ts';
 import { useLibraryStore } from './stores/libraryStore.ts';
 import { usePlayerStore } from './stores/playerStore.ts';
 import { useSyncStore } from './stores/syncStore.ts';
-import { AlbumsView } from './components/library/AlbumsView.tsx';
-import { ArtistsView } from './components/library/ArtistsView.tsx';
-import { PlaylistsView } from './components/library/PlaylistsView.tsx';
 import { TrackList } from './components/library/TrackList.tsx';
 import { AppShell } from './components/layout/AppShell.tsx';
 
@@ -17,8 +14,8 @@ const UploadView = UPLOAD_UI_ENABLED ? lazy(() => import('./components/upload/Up
 function ViewSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading view" className="space-y-4">
-      <div className="h-32 rounded-2xl border border-border bg-card animate-pulse" />
-      <div className="h-24 rounded-2xl border border-border bg-card animate-pulse" />
+      <div className="h-32 rounded-[3px] border border-border bg-card animate-pulse" />
+      <div className="h-24 rounded-[3px] border border-border bg-card animate-pulse" />
     </div>
   );
 }
@@ -74,15 +71,9 @@ export function App() {
       ? urlState.offlineOnly
         ? `Offline Songs (${filteredTracks.length})`
         : `Songs (${filteredTracks.length})`
-      : urlState.view === 'albums'
-        ? urlState.album || 'Albums'
-        : urlState.view === 'artists'
-          ? urlState.artist || 'Artists'
-          : urlState.view === 'playlists'
-            ? 'Playlists'
-            : urlState.view === 'offline'
-              ? 'Offline & Sync'
-              : 'Upload Music';
+      : urlState.view === 'offline'
+        ? 'Offline & Sync'
+        : 'Upload Music';
 
   return (
     <AppShell urlState={urlState} onNavigate={navigate} headingTitle={headingTitle}>
@@ -93,24 +84,6 @@ export function App() {
           tracks={filteredTracks}
           onSyncNow={() => void syncAll('all')}
           onNavigateUpload={UPLOAD_UI_ENABLED ? () => navigate({ view: 'upload' }) : undefined}
-        />
-      ) : urlState.view === 'albums' ? (
-        <AlbumsView
-          tracks={filteredTracks}
-          selectedAlbum={urlState.album}
-          onSelectAlbum={(album) => navigate({ album })}
-        />
-      ) : urlState.view === 'artists' ? (
-        <ArtistsView
-          tracks={filteredTracks}
-          selectedArtist={urlState.artist}
-          onSelectArtist={(artist) => navigate({ artist })}
-        />
-      ) : urlState.view === 'playlists' ? (
-        <PlaylistsView
-          tracks={tracks}
-          selectedPlaylistId={urlState.playlistId}
-          onSelectPlaylist={(playlistId) => navigate({ playlistId })}
         />
       ) : urlState.view === 'offline' ? (
         <Suspense fallback={<ViewSkeleton />}>

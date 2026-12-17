@@ -12,7 +12,6 @@ import {
   getAllLocalTracks,
   putLocalTrack,
   putLocalTracks,
-  replaceLocalPlaylists,
   setMeta,
 } from './db.ts';
 
@@ -190,9 +189,8 @@ export class SyncController {
       await deleteLocalTracks(diff.toDeleteIds);
     }
 
-    // 2. Upsert metadata & playlists immediately
+    // 2. Upsert track metadata immediately
     await putLocalTracks(diff.toUpsertTracks);
-    await replaceLocalPlaylists(manifest.playlists);
     await onTracksUpdated?.();
 
     const remoteTrackMap = new Map<string, Track>(manifest.tracks.map((t) => [t.id, t]));

@@ -129,9 +129,6 @@ describe('Worker Auth & Upload Key Enforcement', () => {
     );
     expect(coverRes.status).toBe(503);
 
-    const playlistRes = await app.request('/api/playlists', { method: 'POST' }, env);
-    expect(playlistRes.status).toBe(503);
-
     const deleteRes = await app.request('/api/tracks/t1', { method: 'DELETE' }, env);
     expect(deleteRes.status).toBe(503);
 
@@ -151,7 +148,7 @@ describe('Worker Auth & Upload Key Enforcement', () => {
     const syncRes = await app.request('/api/sync/manifest', {}, env);
     expect(syncRes.status).toBe(200);
 
-    // Anonymous upload & playlist creation are blocked
+    // Anonymous uploads are blocked
     const anonUpload = await app.request('/api/tracks/upload', { method: 'POST' }, env);
     expect(anonUpload.status).toBe(401);
 

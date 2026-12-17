@@ -6,16 +6,11 @@ export interface UrlState {
   view: AppView;
   q: string;
   offlineOnly: boolean;
-  album: string | null;
-  artist: string | null;
-  playlistId: string | null;
   action: string | null;
 }
 
 const VALID_VIEWS = new Set<AppView>(
-  UPLOAD_UI_ENABLED
-    ? ['library', 'albums', 'artists', 'playlists', 'offline', 'upload']
-    : ['library', 'albums', 'artists', 'playlists', 'offline'],
+  UPLOAD_UI_ENABLED ? ['library', 'offline', 'upload'] : ['library', 'offline'],
 );
 
 export function readUrlState(): UrlState {
@@ -26,9 +21,6 @@ export function readUrlState(): UrlState {
     view,
     q: params.get('q') ?? '',
     offlineOnly: params.get('offline') === '1',
-    album: params.get('album'),
-    artist: params.get('artist'),
-    playlistId: params.get('playlist'),
     action: params.get('action'),
   };
 }
@@ -39,18 +31,12 @@ export function buildViewHref(next: Partial<UrlState>, base?: UrlState): string 
   if (merged.view !== 'library') params.set('view', merged.view);
   if (merged.q) params.set('q', merged.q);
   if (merged.offlineOnly) params.set('offline', '1');
-  if (merged.album) params.set('album', merged.album);
-  if (merged.artist) params.set('artist', merged.artist);
-  if (merged.playlistId) params.set('playlist', merged.playlistId);
   const qs = params.toString();
   return qs ? `/?${qs}` : '/';
 }
 
 const VIEW_TITLES: Record<AppView, string> = {
   library: 'Library — CloudPulse Music',
-  albums: 'Albums — CloudPulse Music',
-  artists: 'Artists — CloudPulse Music',
-  playlists: 'Playlists — CloudPulse Music',
   offline: 'Offline & Sync — CloudPulse Music',
   upload: 'Upload Music — CloudPulse Music',
 };

@@ -12,7 +12,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { LocalTrack, Playlist } from '../../shared/types.ts';
+import type { LocalTrack } from '../../shared/types.ts';
 import { formatBytes, formatDuration, isIosSafari } from '../../lib/format.ts';
 import { AuthRequiredError } from '../../lib/syncEngine.ts';
 import { useLibraryStore } from '../../stores/libraryStore.ts';
@@ -26,14 +26,12 @@ interface TrackRowProps {
   isCurrent: boolean;
   isPlaying: boolean;
   isOnline: boolean;
-  playlists: Playlist[];
   iosBrowser: boolean;
   onPlay: (trackId: string) => void;
   onDownload: (trackId: string) => void;
   onEvict: (trackId: string) => void;
   onPlayNext: (trackId: string) => void;
   onAddToQueue: (trackId: string) => void;
-  onAddToPlaylist: (playlistId: string, trackId: string) => void;
   onRequestEdit: (track: LocalTrack) => void;
   onRequestDelete: (track: LocalTrack) => void;
 }
@@ -43,14 +41,12 @@ const TrackRow = memo(function TrackRow({
   isCurrent,
   isPlaying,
   isOnline,
-  playlists,
   iosBrowser,
   onPlay,
   onDownload,
   onEvict,
   onPlayNext,
   onAddToQueue,
-  onAddToPlaylist,
   onRequestEdit,
   onRequestDelete,
 }: TrackRowProps) {
@@ -63,10 +59,10 @@ const TrackRow = memo(function TrackRow({
 
   return (
     <li
-      className={`track-row-virtual cp-transition group relative flex items-center gap-3 rounded-xl border px-3 py-2 ${
+      className={`track-row-virtual cp-transition group relative flex items-center gap-3 border-l-2 px-3 py-2.5 ${
         isCurrent
-          ? 'border-secondary bg-primary/80'
-          : 'border-transparent hover:border-border/60 hover:bg-card'
+          ? 'border-l-secondary bg-primary-soft'
+          : 'border-l-transparent hover:bg-surface-snow'
       } ${unplayableOffline ? 'opacity-55' : ''}`}
     >
       <button
@@ -77,11 +73,11 @@ const TrackRow = memo(function TrackRow({
         className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-not-allowed"
       >
         <div className="relative shrink-0">
-          <CoverArt coverKey={track.coverKey} size={44} alt="" />
+          <CoverArt coverKey={track.coverKey} size={44} rounded="none" alt="" />
           {isCurrent && (
             <span
               aria-hidden="true"
-              className="absolute inset-0 flex items-center justify-center rounded-lg bg-secondary/65 text-white"
+              className="absolute inset-0 flex items-center justify-center rounded-none bg-secondary/75 text-on-secondary"
             >
               <Play size={18} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
             </span>
@@ -91,14 +87,14 @@ const TrackRow = memo(function TrackRow({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
-              className={`truncate text-sm font-medium ${
-                isCurrent ? 'text-accent' : 'text-foreground'
+              className={`truncate text-sm ${
+                isCurrent ? 'font-semibold text-secondary' : 'font-medium text-foreground'
               }`}
             >
               {track.title}
             </span>
             {iosOggWarning && (
-              <span className="shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+              <span className="shrink-0 rounded-full bg-champagne px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-foreground">
                 OGG (iOS unsupported)
               </span>
             )}
@@ -120,7 +116,7 @@ const TrackRow = memo(function TrackRow({
         {isDownloading ? (
           <span
             aria-label={`Downloading ${track.title}`}
-            className="inline-flex h-11 w-11 items-center justify-center text-accent"
+            className="inline-flex h-11 w-11 items-center justify-center text-secondary"
           >
             <Loader2 size={18} strokeWidth={1.75} className="animate-spin" aria-hidden="true" />
           </span>
@@ -130,7 +126,9 @@ const TrackRow = memo(function TrackRow({
             onClick={() => onEvict(track.id)}
             aria-label={`Downloaded offline. Remove local copy of ${track.title}`}
             title="Saved offline (click to remove local copy)"
-            className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-xl text-accent hover:bg-muted"
+            className={`cp-transition inline-flex h-11 w-11 items-center justify-center rounded-[3px] hover:bg-oat ${
+              isCurrent ? 'text-secondary' : 'text-promo'
+            }`}
           >
             <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -141,7 +139,7 @@ const TrackRow = memo(function TrackRow({
             disabled={!isOnline}
             aria-label={`Download ${track.title} for offline playback`}
             title={isOnline ? 'Download offline' : 'Connect to download'}
-            className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
+            className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-[3px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
           >
             {isOnline ? (
               <Download size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -157,7 +155,7 @@ const TrackRow = memo(function TrackRow({
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={`More actions for ${track.title}`}
             aria-expanded={menuOpen}
-            className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-[3px] text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <MoreVertical size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -165,7 +163,7 @@ const TrackRow = memo(function TrackRow({
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-12 z-40 w-56 rounded-xl border border-border bg-card p-1.5"
+              className="absolute right-0 top-12 z-40 w-56 rounded-[3px] border border-border-strong bg-background p-1.5"
             >
               <button
                 type="button"
@@ -174,7 +172,7 @@ const TrackRow = memo(function TrackRow({
                   onPlayNext(track.id);
                   setMenuOpen(false);
                 }}
-                className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
+                className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-left text-sm text-foreground hover:bg-surface-snow"
               >
                 <ListPlus size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>Play Next</span>
@@ -186,33 +184,11 @@ const TrackRow = memo(function TrackRow({
                   onAddToQueue(track.id);
                   setMenuOpen(false);
                 }}
-                className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
+                className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-left text-sm text-foreground hover:bg-surface-snow"
               >
                 <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>Add to Queue</span>
               </button>
-
-              {playlists.length > 0 && (
-                <div className="my-1 border-t border-border pt-1">
-                  <p className="px-3 py-1 text-[11px] font-medium text-muted-foreground">
-                    Add to Playlist
-                  </p>
-                  {playlists.map((pl) => (
-                    <button
-                      key={pl.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        onAddToPlaylist(pl.id, track.id);
-                        setMenuOpen(false);
-                      }}
-                      className="cp-transition flex min-h-[38px] w-full items-center truncate rounded-lg px-3 py-1.5 text-left text-xs text-foreground hover:bg-muted"
-                    >
-                      {pl.name}
-                    </button>
-                  ))}
-                </div>
-              )}
 
               <div className="my-1 border-t border-border pt-1">
                 <button
@@ -223,7 +199,7 @@ const TrackRow = memo(function TrackRow({
                     setMenuOpen(false);
                     onRequestEdit(track);
                   }}
-                  className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-foreground hover:bg-muted disabled:opacity-40"
+                  className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-left text-sm text-foreground hover:bg-surface-snow disabled:opacity-40"
                 >
                   <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>Edit Metadata</span>
@@ -236,7 +212,7 @@ const TrackRow = memo(function TrackRow({
                     setMenuOpen(false);
                     onRequestDelete(track);
                   }}
-                  className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/15 disabled:opacity-40"
+                  className="cp-transition flex min-h-[40px] w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10 disabled:opacity-40"
                 >
                   <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>Delete From Repo</span>
@@ -271,10 +247,8 @@ export function TrackList({
   const playNext = usePlayerStore((s) => s.playNext);
   const addToQueue = usePlayerStore((s) => s.addToQueue);
 
-  const playlists = useLibraryStore((s) => s.playlists);
   const updateTrackMetadata = useLibraryStore((s) => s.updateTrackMetadata);
   const deleteRemoteTrack = useLibraryStore((s) => s.deleteRemoteTrack);
-  const updatePlaylist = useLibraryStore((s) => s.updatePlaylist);
 
   const isOnline = useSyncStore((s) => s.isOnline);
   const downloadTrackIds = useSyncStore((s) => s.downloadTrackIds);
@@ -353,39 +327,17 @@ export function TrackList({
     }
   }
 
-  async function handleAddToPlaylist(playlistId: string, trackId: string) {
-    const pl = playlists.find((p) => p.id === playlistId);
-    if (!pl) return;
-    if (pl.trackIds.includes(trackId)) {
-      pushToast({ kind: 'info', message: `Track is already in "${pl.name}".` });
-      return;
-    }
-    try {
-      await updatePlaylist(playlistId, { trackIds: [...pl.trackIds, trackId] });
-      pushToast({ kind: 'success', message: `Added to "${pl.name}".` });
-    } catch (err) {
-      if (err instanceof AuthRequiredError) {
-        openAuthDialog(err.scope);
-      } else {
-        pushToast({
-          kind: 'error',
-          message: err instanceof Error ? err.message : 'Failed to update playlist.',
-        });
-      }
-    }
-  }
-
   if (tracks.length === 0) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-8 text-center">
-        <h2 className="text-lg font-semibold text-foreground">{emptyTitle}</h2>
+      <div className="rounded-[3px] border border-border bg-card p-8 text-center">
+        <h2 className="text-lg font-semibold tracking-[0.04em] text-foreground">{emptyTitle}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{emptySubtitle}</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {onSyncNow && (
             <button
               type="button"
               onClick={onSyncNow}
-              className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:opacity-90"
+              className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] bg-primary px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-on-primary hover:bg-primary-hover"
             >
               <Download size={18} strokeWidth={2} aria-hidden="true" />
               <span>Sync Library</span>
@@ -395,7 +347,7 @@ export function TrackList({
             <button
               type="button"
               onClick={onNavigateUpload}
-              className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-muted px-5 py-2.5 text-sm font-medium text-foreground hover:bg-primary"
+              className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] border border-secondary bg-background px-5 text-xs font-semibold uppercase tracking-[0.08em] text-secondary hover:bg-primary-soft"
             >
               <Upload size={18} strokeWidth={1.75} aria-hidden="true" />
               <span>Upload Music</span>
@@ -407,26 +359,31 @@ export function TrackList({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {editingTrack && (
         <form
           onSubmit={handleSaveEdit}
-          className="rounded-2xl border border-secondary bg-card p-4 sm:p-5 space-y-4"
+          className="space-y-4 rounded-[3px] border border-secondary bg-card p-5"
           noValidate
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">Edit Track Info</h2>
+            <h2 className="text-base font-semibold tracking-[0.04em] text-foreground">
+              Edit Track Info
+            </h2>
             <button
               type="button"
               onClick={() => setEditingTrack(null)}
-              className="cp-transition min-h-[36px] rounded-lg px-3 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="cp-transition min-h-[36px] rounded-[3px] px-3 text-xs font-medium text-secondary hover:underline"
             >
               Cancel
             </button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="edit-track-title" className="block text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="edit-track-title"
+                className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+              >
                 Title
               </label>
               <input
@@ -435,11 +392,14 @@ export function TrackList({
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 aria-invalid={editError ? 'true' : undefined}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3 text-base text-foreground"
+                className="mt-1 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3.5 text-base text-foreground"
               />
             </div>
             <div>
-              <label htmlFor="edit-track-artist" className="block text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="edit-track-artist"
+                className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+              >
                 Artist
               </label>
               <input
@@ -447,11 +407,14 @@ export function TrackList({
                 type="text"
                 value={editArtist}
                 onChange={(e) => setEditArtist(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3 text-base text-foreground"
+                className="mt-1 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3.5 text-base text-foreground"
               />
             </div>
             <div>
-              <label htmlFor="edit-track-album" className="block text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="edit-track-album"
+                className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+              >
                 Album
               </label>
               <input
@@ -459,11 +422,14 @@ export function TrackList({
                 type="text"
                 value={editAlbum}
                 onChange={(e) => setEditAlbum(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3 text-base text-foreground"
+                className="mt-1 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3.5 text-base text-foreground"
               />
             </div>
             <div>
-              <label htmlFor="edit-track-year" className="block text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="edit-track-year"
+                className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+              >
                 Year
               </label>
               <input
@@ -472,7 +438,7 @@ export function TrackList({
                 inputMode="numeric"
                 value={editYear}
                 onChange={(e) => setEditYear(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3 text-base text-foreground"
+                className="mt-1 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3.5 text-base text-foreground"
               />
             </div>
           </div>
@@ -485,7 +451,7 @@ export function TrackList({
             <button
               type="submit"
               disabled={savingEdit}
-              className="cp-transition min-h-[44px] rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-60"
+              className="cp-transition h-12 rounded-[3px] bg-primary px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-on-primary hover:bg-primary-hover disabled:opacity-60"
             >
               {savingEdit ? 'Saving…' : 'Save Track Info'}
             </button>
@@ -493,7 +459,7 @@ export function TrackList({
         </form>
       )}
 
-      <ul className="space-y-1">
+      <ul className="divide-y divide-border border-y border-border bg-background">
         {tracks.map((track) => (
           <TrackRow
             key={track.id}
@@ -501,7 +467,6 @@ export function TrackList({
             isCurrent={track.id === currentTrackId}
             isPlaying={isPlaying}
             isOnline={isOnline}
-            playlists={playlists}
             iosBrowser={iosBrowser}
             onPlay={(id) => playTrack(id, trackIds)}
             onDownload={(id) => void downloadTrackIds([id])}
@@ -514,7 +479,6 @@ export function TrackList({
               addToQueue(id);
               pushToast({ kind: 'info', message: `Added "${track.title}" to queue.` });
             }}
-            onAddToPlaylist={(plId, tId) => void handleAddToPlaylist(plId, tId)}
             onRequestEdit={openEdit}
             onRequestDelete={setDeletingTrack}
           />

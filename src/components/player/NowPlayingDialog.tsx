@@ -70,7 +70,7 @@ export function NowPlayingDialog({ open, onClose }: NowPlayingDialogProps) {
     >
       <div className="p-6 sm:p-8">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Now Playing
           </span>
           <button
@@ -89,11 +89,14 @@ export function NowPlayingDialog({ open, onClose }: NowPlayingDialogProps) {
             coverKey={track.coverKey}
             size={240}
             priority
+            rounded="none"
             alt={`${track.album} cover art`}
-            className="rounded-2xl"
           />
 
-          <h2 id="now-playing-title" className="mt-6 text-xl font-bold text-foreground text-balance">
+          <h2
+            id="now-playing-title"
+            className="mt-6 font-display text-2xl font-normal tracking-[0.02em] text-foreground text-balance"
+          >
             {track.title}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -102,10 +105,10 @@ export function NowPlayingDialog({ open, onClose }: NowPlayingDialogProps) {
 
           {sourceMode && (
             <span
-              className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+              className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${
                 sourceMode === 'offline'
-                  ? 'bg-accent/15 text-accent'
-                  : 'bg-primary text-foreground'
+                  ? 'bg-primary-soft text-on-primary'
+                  : 'bg-champagne text-foreground'
               }`}
             >
               {sourceMode === 'offline' ? (
@@ -145,7 +148,9 @@ export function NowPlayingDialog({ open, onClose }: NowPlayingDialogProps) {
               aria-label="Shuffle queue"
               aria-pressed={isShuffle}
               className={`cp-transition inline-flex h-11 w-11 items-center justify-center rounded-full ${
-                isShuffle ? 'bg-accent/15 text-accent' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                isShuffle
+                  ? 'bg-oat text-foreground cp-swatch-ring-active'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
               <Shuffle size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -164,7 +169,9 @@ export function NowPlayingDialog({ open, onClose }: NowPlayingDialogProps) {
               type="button"
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="cp-transition inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent hover:opacity-90"
+              className={`cp-transition inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover ${
+                isPlaying ? 'cp-swatch-ring-active' : ''
+              }`}
             >
               {isPlaying ? (
                 <Pause size={26} strokeWidth={2} aria-hidden="true" />
@@ -188,7 +195,7 @@ export function NowPlayingDialog({ open, onClose }: NowPlayingDialogProps) {
               aria-label={`Repeat mode: ${repeatMode}`}
               className={`cp-transition inline-flex h-11 w-11 items-center justify-center rounded-full ${
                 repeatMode !== 'off'
-                  ? 'bg-accent/15 text-accent'
+                  ? 'bg-oat text-foreground cp-swatch-ring-active'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >

@@ -1,28 +1,41 @@
-@import "@fontsource/poppins/400.css";
-@import "@fontsource/poppins/500.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
+@import "@fontsource/public-sans/300.css";
+@import "@fontsource/public-sans/400.css";
+@import "@fontsource/public-sans/600.css";
+@import "@fontsource/public-sans/700.css";
 @import "../design-system/cloudpulse-music/tokens.css";
 @import "tailwindcss";
 
 @theme {
-  --color-primary: var(--color-primary);
-  --color-on-primary: var(--color-on-primary);
-  --color-secondary: var(--color-secondary);
-  --color-on-secondary: var(--color-on-secondary);
-  --color-accent: var(--color-accent);
-  --color-on-accent: var(--color-on-accent);
-  --color-background: var(--color-background);
-  --color-foreground: var(--color-foreground);
-  --color-card: var(--color-card);
-  --color-card-foreground: var(--color-card-foreground);
-  --color-muted: var(--color-muted);
-  --color-muted-foreground: var(--color-muted-foreground);
-  --color-border: var(--color-border);
-  --color-destructive: var(--color-destructive);
-  --color-on-destructive: var(--color-on-destructive);
-  --color-ring: var(--color-ring);
-  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --color-primary: var(--vs-blush-pink);
+  --color-primary-hover: var(--vs-blush-hover);
+  --color-primary-soft: var(--vs-blush-soft);
+  --color-on-primary: var(--vs-plum-noir);
+  --color-secondary: var(--vs-plum-noir);
+  --color-secondary-hover: var(--vs-plum-muted);
+  --color-on-secondary: var(--vs-pure-white);
+  --color-accent: var(--vs-wcag-rose);
+  --color-on-accent: var(--vs-pure-white);
+  --color-promo: var(--vs-berry-promo);
+  --color-champagne: var(--vs-champagne-light);
+  --color-champagne-border: var(--vs-champagne-border);
+  --color-oat: var(--vs-oat-pill);
+  --color-background: var(--vs-pure-white);
+  --color-foreground: var(--vs-ink-espresso);
+  --color-card: var(--vs-surface-alabaster);
+  --color-card-foreground: var(--vs-ink-espresso);
+  --color-surface-snow: var(--vs-surface-snow);
+  --color-surface-mist: var(--vs-surface-mist);
+  --color-muted: var(--vs-surface-mist);
+  --color-muted-foreground: var(--vs-ink-taupe);
+  --color-border: var(--vs-hairline-sand);
+  --color-border-strong: var(--vs-border-stone);
+  --color-destructive: var(--vs-status-error);
+  --color-on-destructive: var(--vs-pure-white);
+  --color-positive: var(--vs-status-positive);
+  --color-warning: var(--vs-status-warning);
+  --color-ring: var(--vs-wcag-rose);
+  --font-sans: "Public Sans", "PublicSans", Helvetica, Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 :root {
@@ -48,13 +61,14 @@ body {
   min-height: 100dvh;
   background-color: var(--color-background);
   color: var(--color-foreground);
+  letter-spacing: 0.02em;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: rgba(201, 29, 84, 0.14);
+  -webkit-tap-highlight-color: rgba(217, 21, 96, 0.14);
 }
 
 ::selection {
-  background-color: var(--color-secondary);
-  color: var(--color-on-secondary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 input,
@@ -64,7 +78,7 @@ select {
 }
 
 select {
-  background-color: var(--color-muted);
+  background-color: var(--color-champagne);
   color: var(--color-foreground);
 }
 
@@ -88,6 +102,14 @@ a[href] {
   font-variant-numeric: tabular-nums;
 }
 
+.cp-swatch-ring {
+  box-shadow: 0 0 0 0.5px var(--color-border-strong);
+}
+
+.cp-swatch-ring-active {
+  box-shadow: 0 0 0 3px var(--color-surface-snow), 0 0 0 4px var(--color-foreground);
+}
+
 .track-row-virtual {
   content-visibility: auto;
   contain-intrinsic-size: 0 64px;
@@ -95,10 +117,11 @@ a[href] {
 
 dialog.cp-dialog {
   margin: auto;
-  background-color: var(--color-card);
+  background-color: var(--color-background);
   color: var(--color-card-foreground);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: 3px;
+  box-shadow: none;
   padding: 0;
   max-width: min(92vw, 480px);
   width: 100%;
@@ -106,7 +129,7 @@ dialog.cp-dialog {
 }
 
 dialog.cp-dialog::backdrop {
-  background-color: rgba(20, 17, 18, 0.55);
+  background-color: rgba(34, 29, 29, 0.55);
 }
 
 dialog.cp-dialog-wide {

@@ -67,12 +67,15 @@ export function AuthDialog() {
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-foreground"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[3px] bg-primary-soft text-on-primary"
             >
               <Lock size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div>
-              <h2 id="auth-dialog-title" className="text-lg font-semibold text-foreground">
+              <h2
+                id="auth-dialog-title"
+                className="text-[1.068rem] font-semibold tracking-[0.04em] text-foreground"
+              >
                 {mode === 'upload' ? 'Enter Owner Upload Key' : 'Sign In to Cloudflare Repo'}
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -86,7 +89,7 @@ export function AuthDialog() {
             type="button"
             onClick={closeAuthDialog}
             aria-label="Close sign in dialog"
-            className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-[3px] text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -94,7 +97,10 @@ export function AuthDialog() {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
           <div>
-            <label htmlFor="repo-passphrase" className="block text-sm font-medium text-foreground">
+            <label
+              htmlFor="repo-passphrase"
+              className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground"
+            >
               {mode === 'upload' ? 'Owner Upload Key' : 'Repository Passphrase'}
             </label>
             <input
@@ -108,7 +114,7 @@ export function AuthDialog() {
               aria-invalid={error ? 'true' : undefined}
               aria-describedby={error ? 'repo-passphrase-error' : undefined}
               placeholder={mode === 'upload' ? 'Enter owner upload key…' : 'Enter passphrase…'}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-border bg-muted px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground"
+              className="mt-1.5 h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow px-3.5 text-base text-foreground placeholder:text-muted-foreground"
             />
             {error && (
               <p id="repo-passphrase-error" role="alert" className="mt-1.5 text-sm text-destructive">
@@ -121,14 +127,14 @@ export function AuthDialog() {
             <button
               type="button"
               onClick={closeAuthDialog}
-              className="cp-transition min-h-[44px] rounded-xl border border-border bg-muted px-4 py-2 text-sm font-medium text-foreground hover:bg-primary"
+              className="cp-transition inline-flex h-12 items-center justify-center rounded-[3px] border border-secondary bg-background px-5 text-xs font-semibold uppercase tracking-[0.08em] text-secondary hover:bg-primary-soft"
             >
               Stay Offline
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="cp-transition min-h-[44px] rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-60"
+              className="cp-transition inline-flex h-12 items-center justify-center rounded-[3px] bg-primary px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-on-primary hover:bg-primary-hover disabled:opacity-60"
             >
               {submitting
                 ? mode === 'upload'

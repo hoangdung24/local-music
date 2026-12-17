@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { LocalTrack, Playlist, RepeatMode } from '../shared/types.ts';
+import type { LocalTrack, RepeatMode } from '../shared/types.ts';
 
 export interface PersistedPlayerState {
   key: 'current';
@@ -17,10 +17,6 @@ interface MusicDBSchema extends DBSchema {
   tracks: {
     key: string;
     value: LocalTrack;
-  };
-  playlists: {
-    key: string;
-    value: Playlist;
   };
   meta: {
     key: string;
@@ -43,9 +39,6 @@ function getDb(): Promise<IDBPDatabase<MusicDBSchema>> {
       upgrade(db) {
         if (!db.objectStoreNames.contains('tracks')) {
           db.createObjectStore('tracks', { keyPath: 'id' });
-        }
-        if (!db.objectStoreNames.contains('playlists')) {
-          db.createObjectStore('playlists', { keyPath: 'id' });
         }
         if (!db.objectStoreNames.contains('meta')) {
           db.createObjectStore('meta', { keyPath: 'key' });
@@ -81,28 +74,6 @@ export async function deleteLocalTracks(ids: string[]): Promise<void> {
   const db = await getDb();
   const tx = db.transaction('tracks', 'readwrite');
   await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
-}
-
-export async function getAllLocalPlaylists(): Promise<Playlist[]> {
-  const db = await getDb();
-  return db.getAll('playlists');
-}
-
-export async function replaceLocalPlaylists(playlists: Playlist[]): Promise<void> {
-  const db = await getDb();
-  const tx = db.transaction('playlists', 'readwrite');
-  await tx.store.clear();
-  await Promise.all([...playlists.map((p) => tx.store.put(p)), tx.done]);
-}
-
-export async function putLocalPlaylist(playlist: Playlist): Promise<void> {
-  const db = await getDb();
-  await db.put('playlists', playlist);
-}
-
-export async function deleteLocalPlaylist(id: string): Promise<void> {
-  const db = await getDb();
-  await db.delete('playlists', id);
 }
 
 export async function getMeta<T extends string | boolean | number | null>(

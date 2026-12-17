@@ -9,14 +9,11 @@ import {
 import {
   CheckCircle2,
   CloudDownload,
-  Disc3,
   Download,
-  ListMusic,
   Music2,
   RefreshCw,
   Search,
   Upload,
-  User,
   X,
 } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -43,9 +40,6 @@ interface AppShellProps {
 
 const ALL_NAV_ITEMS: Array<{ view: AppView; label: string; icon: typeof Music2 }> = [
   { view: 'library', label: 'Songs', icon: Music2 },
-  { view: 'albums', label: 'Albums', icon: Disc3 },
-  { view: 'artists', label: 'Artists', icon: User },
-  { view: 'playlists', label: 'Playlists', icon: ListMusic },
   { view: 'offline', label: 'Offline', icon: CloudDownload },
   { view: 'upload', label: 'Upload', icon: Upload },
 ];
@@ -55,9 +49,7 @@ const NAV_ITEMS = UPLOAD_UI_ENABLED
   : ALL_NAV_ITEMS.filter((item) => item.view !== 'upload');
 
 const MOBILE_NAV_VIEWS = new Set<AppView>(
-  UPLOAD_UI_ENABLED
-    ? ['library', 'albums', 'playlists', 'offline', 'upload']
-    : ['library', 'albums', 'playlists', 'offline'],
+  UPLOAD_UI_ENABLED ? ['library', 'offline', 'upload'] : ['library', 'offline'],
 );
 
 export function AppShell({ urlState, onNavigate, headingTitle, children }: AppShellProps) {
@@ -135,7 +127,7 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
   function handleNavClick(e: MouseEvent<HTMLAnchorElement>, view: AppView) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    onNavigate({ view, album: null, artist: null, playlistId: null });
+    onNavigate({ view });
     requestAnimationFrame(() => {
       mainHeadingRef.current?.focus();
     });
@@ -148,16 +140,13 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
     setInstallPrompt(null);
   }
 
-  const showSearchAndFilter =
-    urlState.view === 'library' ||
-    urlState.view === 'albums' ||
-    urlState.view === 'artists';
+  const showSearchAndFilter = urlState.view === 'library';
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-on-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[3px] focus:border focus:border-secondary focus:bg-primary focus:px-4 focus:py-2.5 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-on-primary"
       >
         Skip to main content
       </a>
@@ -165,8 +154,11 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
       {/* Desktop Left Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-[240px] flex-col border-r border-border bg-card p-4 md:flex">
         <div className="flex items-center gap-2.5 px-2 py-2">
-          <img src="/favicon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
-          <span translate="no" className="text-base font-bold tracking-tight text-foreground">
+          <img src="/favicon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-[3px]" />
+          <span
+            translate="no"
+            className="font-display text-lg font-normal tracking-[0.04em] text-foreground"
+          >
             CloudPulse
           </span>
         </div>
@@ -177,13 +169,13 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
             return (
               <a
                 key={view}
-                href={buildViewHref({ view, album: null, artist: null, playlistId: null })}
+                href={buildViewHref({ view })}
                 onClick={(e) => handleNavClick(e, view)}
                 aria-current={active ? 'page' : undefined}
-                className={`cp-transition flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                className={`cp-transition flex min-h-[44px] items-center gap-3 rounded-none border-l-2 px-3.5 py-2.5 text-xs uppercase tracking-[0.16em] ${
                   active
-                    ? 'bg-primary text-foreground border border-secondary'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent'
+                    ? 'border-l-foreground bg-background font-semibold text-foreground'
+                    : 'border-l-transparent font-normal text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
                 <Icon
@@ -202,7 +194,7 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
           <button
             type="button"
             onClick={() => void handleInstallClick()}
-            className="cp-transition mt-4 flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-secondary bg-primary px-3 py-2 text-xs font-semibold text-foreground hover:bg-secondary hover:text-on-secondary"
+            className="cp-transition mt-4 flex h-12 items-center justify-center gap-2 rounded-[3px] border border-secondary bg-background px-4 text-xs font-semibold uppercase tracking-[0.08em] text-secondary hover:bg-primary-soft"
           >
             <Download size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>Install App</span>
@@ -213,11 +205,14 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
       {/* Main Column */}
       <div className="md:pl-[240px]">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-sm md:px-8">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 border-b border-border bg-background px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:px-8">
+          <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 md:hidden">
-              <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
-              <span translate="no" className="text-base font-bold text-foreground">
+              <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-[3px]" />
+              <span
+                translate="no"
+                className="font-display text-lg font-normal tracking-[0.04em] text-foreground"
+              >
                 CloudPulse
               </span>
             </div>
@@ -247,7 +242,7 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
                       });
                     }}
                     placeholder="Search tracks, artists, albums…"
-                    className="min-h-[44px] w-full rounded-xl border border-border bg-card pl-10 pr-3.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground"
+                    className="h-12 w-full rounded-[2px] border border-border-strong bg-surface-snow pl-10 pr-3.5 text-base text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
 
@@ -255,13 +250,18 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
                   type="button"
                   onClick={() => onNavigate({ offlineOnly: !urlState.offlineOnly })}
                   aria-pressed={urlState.offlineOnly}
-                  className={`cp-transition inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium ${
+                  className={`cp-transition inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium tracking-[0.04em] ${
                     urlState.offlineOnly
-                      ? 'border-accent/50 bg-accent/15 text-accent'
-                      : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                      ? 'border-secondary bg-primary-soft text-on-primary'
+                      : 'border-champagne-border bg-oat text-foreground hover:border-secondary'
                   }`}
                 >
-                  <CheckCircle2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <CheckCircle2
+                    size={15}
+                    strokeWidth={1.75}
+                    className={urlState.offlineOnly ? 'text-accent' : undefined}
+                    aria-hidden="true"
+                  />
                   <span>Offline Only</span>
                 </button>
               </div>
@@ -275,7 +275,7 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
                   type="button"
                   onClick={() => void handleInstallClick()}
                   aria-label="Install CloudPulse Music app"
-                  className="cp-transition inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground hover:bg-muted md:hidden"
+                  className="cp-transition inline-flex h-12 items-center gap-1.5 rounded-[3px] border border-secondary bg-background px-3 text-xs font-semibold uppercase tracking-[0.08em] text-secondary hover:bg-primary-soft md:hidden"
                 >
                   <Download size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>Install</span>
@@ -288,24 +288,24 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
 
         {/* SW Update Prompt Banner */}
         {needRefresh && (
-          <div className="mx-auto mt-3 max-w-6xl px-4 md:px-8">
+          <div className="mx-auto mt-3 max-w-[1180px] px-4 md:px-8">
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondary bg-primary px-4 py-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-border bg-primary-soft px-4 py-3 text-xs tracking-[0.04em] text-foreground"
             >
               <span>A new version of CloudPulse Music is ready.</span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setNeedRefresh(false)}
-                  className="cp-transition min-h-[36px] rounded-lg px-3 text-xs text-muted-foreground hover:text-foreground"
+                  className="cp-transition min-h-[36px] px-2 text-xs font-medium text-secondary hover:underline"
                 >
                   Later
                 </button>
                 <button
                   type="button"
                   onClick={() => void updateServiceWorker(true)}
-                  className="cp-transition inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-semibold text-on-accent hover:opacity-90"
+                  className="cp-transition inline-flex min-h-[36px] items-center gap-1.5 rounded-[3px] border border-secondary bg-background px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary hover:bg-primary"
                 >
                   <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
                   <span>Reload Now</span>
@@ -318,12 +318,12 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
         {/* Main Content */}
         <main
           id="main-content"
-          className="mx-auto max-w-6xl px-4 pt-6 pb-[calc(176px+env(safe-area-inset-bottom))] md:px-8 md:pb-[124px]"
+          className="mx-auto max-w-[1180px] px-4 pt-6 pb-[calc(176px+env(safe-area-inset-bottom))] md:px-8 md:pb-[124px]"
         >
           <h1
             ref={mainHeadingRef}
             tabIndex={-1}
-            className="mb-5 text-2xl font-bold tracking-tight text-foreground text-balance"
+            className="mb-6 text-[1.52rem] leading-[1.48] font-semibold tracking-[0.04em] text-foreground text-balance"
           >
             {headingTitle}
           </h1>
@@ -337,26 +337,33 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
       {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-mist pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul
           className={`grid h-[var(--mobile-nav-height)] items-center px-1 ${
-            UPLOAD_UI_ENABLED ? 'grid-cols-5' : 'grid-cols-4'
+            UPLOAD_UI_ENABLED ? 'grid-cols-3' : 'grid-cols-2'
           }`}
         >
           {NAV_ITEMS.filter((i) => MOBILE_NAV_VIEWS.has(i.view)).map(({ view, label, icon: Icon }) => {
             const active = urlState.view === view;
             return (
-              <li key={view} className="flex justify-center">
+              <li key={view} className="flex h-full justify-center">
                 <a
-                  href={buildViewHref({ view, album: null, artist: null, playlistId: null })}
+                  href={buildViewHref({ view })}
                   onClick={(e) => handleNavClick(e, view)}
                   aria-current={active ? 'page' : undefined}
-                  className={`cp-transition flex min-h-[44px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium ${
-                    active ? 'text-accent' : 'text-muted-foreground hover:text-foreground'
+                  className={`cp-transition flex h-full min-w-[52px] flex-col items-center justify-center gap-0.5 border-t-2 px-2 py-1 text-[10px] uppercase tracking-[0.12em] ${
+                    active
+                      ? 'border-foreground font-semibold text-foreground'
+                      : 'border-transparent text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon
+                    size={20}
+                    strokeWidth={1.75}
+                    className={active ? 'text-accent' : undefined}
+                    aria-hidden="true"
+                  />
                   <span>{label}</span>
                 </a>
               </li>
@@ -380,10 +387,8 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
             <div
               key={toast.id}
               role={toast.kind === 'error' ? 'alert' : 'status'}
-              className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
-                toast.kind === 'error'
-                  ? 'border-destructive bg-card text-foreground'
-                  : 'border-border bg-card text-foreground'
+              className={`flex items-start justify-between gap-3 rounded-[3px] border bg-background px-4 py-3 text-sm text-foreground ${
+                toast.kind === 'error' ? 'border-destructive' : 'border-border-strong'
               }`}
             >
               <span className="leading-snug">{toast.message}</span>
@@ -391,7 +396,7 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>

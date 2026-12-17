@@ -18,7 +18,7 @@ export function SyncButton({ onOpenOfflineView }: SyncButtonProps) {
         type="button"
         onClick={onOpenOfflineView}
         aria-label="Device offline. Open Offline Manager"
-        className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-muted px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+        className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] border border-border bg-surface-mist px-4 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground"
       >
         <WifiOff size={18} strokeWidth={1.75} aria-hidden="true" />
         <span>Offline</span>
@@ -34,9 +34,9 @@ export function SyncButton({ onOpenOfflineView }: SyncButtonProps) {
         type="button"
         onClick={onOpenOfflineView}
         aria-label="Sync in progress. View sync details"
-        className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-secondary bg-primary px-3.5 py-2 text-sm font-semibold text-foreground"
+        className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] border border-secondary bg-primary-soft px-4 text-xs font-semibold uppercase tracking-[0.08em] text-on-primary"
       >
-        <Loader2 size={18} strokeWidth={1.75} className="animate-spin text-accent" aria-hidden="true" />
+        <Loader2 size={18} strokeWidth={1.75} className="animate-spin text-secondary" aria-hidden="true" />
         <span className="tabular-nums">
           {total > 0 ? `Syncing ${done}/${total}…` : 'Syncing…'}
         </span>
@@ -49,7 +49,7 @@ export function SyncButton({ onOpenOfflineView }: SyncButtonProps) {
       <button
         type="button"
         onClick={() => void syncAll('all')}
-        className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90"
+        className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] border border-primary bg-primary px-5 text-[13px] font-semibold uppercase tracking-[0.08em] text-on-primary hover:bg-primary-hover"
       >
         <CloudDownload size={18} strokeWidth={2} aria-hidden="true" />
         <span className="tabular-nums">Sync ({pendingUpdatesCount})</span>
@@ -61,7 +61,7 @@ export function SyncButton({ onOpenOfflineView }: SyncButtonProps) {
     <button
       type="button"
       onClick={() => void syncAll('all')}
-      className="cp-transition inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground hover:bg-muted"
+      className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] border border-secondary bg-background px-4 text-xs font-semibold uppercase tracking-[0.08em] text-secondary hover:bg-primary-soft"
     >
       <CheckCircle2 size={18} strokeWidth={1.75} className="text-accent" aria-hidden="true" />
       <span>Synced</span>
