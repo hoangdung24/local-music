@@ -1,4 +1,4 @@
-import { memo, useState, type FormEvent } from 'react';
+import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Cloud,
@@ -51,6 +51,36 @@ const TrackRow = memo(function TrackRow({
   onRequestDelete,
 }: TrackRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handlePointerDown(e: PointerEvent) {
+      if (
+        e.target instanceof Node &&
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   const isSynced = track.offlineStatus === 'synced';
   const isDownloading = track.offlineStatus === 'downloading';
@@ -152,11 +182,13 @@ const TrackRow = memo(function TrackRow({
           </button>
         )}
 
-        <div className="relative">
+        <div ref={menuContainerRef} className="relative">
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={`More actions for ${track.title}`}
+            aria-haspopup="menu"
             aria-expanded={menuOpen}
             className="cp-transition inline-flex h-11 w-11 items-center justify-center rounded-[3px] text-muted-foreground hover:bg-muted hover:text-foreground"
           >
