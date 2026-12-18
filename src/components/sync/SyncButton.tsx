@@ -1,4 +1,5 @@
 import { CheckCircle2, CloudDownload, Loader2, WifiOff } from 'lucide-react';
+import { computeSyncPercent } from '../../lib/syncEngine.ts';
 import { useSyncStore } from '../../stores/syncStore.ts';
 
 interface SyncButtonProps {
@@ -29,16 +30,25 @@ export function SyncButton({ onOpenOfflineView }: SyncButtonProps) {
   if (isSyncing) {
     const done = syncProgress?.completedCount ?? 0;
     const total = syncProgress?.totalCount ?? 0;
+    const pct = syncProgress ? computeSyncPercent(syncProgress) : 0;
     return (
       <button
         type="button"
         onClick={onOpenOfflineView}
         aria-label="Sync in progress. View sync details"
-        className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] border border-secondary bg-primary-soft px-4 text-xs font-semibold uppercase tracking-[0.08em] text-on-primary"
+        className="cp-transition inline-flex h-12 items-center gap-2 rounded-[3px] border border-secondary bg-primary-soft px-3 text-xs font-semibold uppercase tracking-[0.08em] text-on-primary sm:px-4"
       >
         <Loader2 size={18} strokeWidth={1.75} className="animate-spin text-secondary" aria-hidden="true" />
         <span className="tabular-nums">
-          {total > 0 ? `Syncing ${done}/${total}…` : 'Syncing…'}
+          {syncProgress?.phase === 'audio' && syncProgress.totalBytes > 0 ? (
+            <>
+              Syncing <span className="hidden sm:inline">{done}/{total} </span>({pct}%)
+            </>
+          ) : total > 0 ? (
+            `Syncing ${done}/${total}…`
+          ) : (
+            'Syncing…'
+          )}
         </span>
       </button>
     );

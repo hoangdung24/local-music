@@ -143,7 +143,7 @@ export function AppShell({ urlState, onNavigate, headingTitle, children }: AppSh
   const showSearchAndFilter = urlState.view === 'library';
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[3px] focus:border focus:border-secondary focus:bg-primary focus:px-4 focus:py-2.5 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-on-primary"

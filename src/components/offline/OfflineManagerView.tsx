@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { formatBytes, formatCount, formatSyncDate, isIosSafari } from '../../lib/format.ts';
+import { computeSyncPercent } from '../../lib/syncEngine.ts';
 import { useLibraryStore } from '../../stores/libraryStore.ts';
 import { useSyncStore } from '../../stores/syncStore.ts';
 import { ConfirmDialog } from '../common/ConfirmDialog.tsx';
@@ -46,6 +47,8 @@ export default function OfflineManagerView() {
     typeof window !== 'undefined' &&
     (window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
+
+  const progressPct = syncProgress ? computeSyncPercent(syncProgress) : 0;
 
   return (
     <div className="space-y-6">
@@ -110,11 +113,11 @@ export default function OfflineManagerView() {
         </div>
 
         {isSyncing && syncProgress && (
-          <div className="mt-5 space-y-2.5 rounded-[3px] border border-secondary/60 bg-background p-4">
-            <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-2 font-medium text-foreground">
-                <Loader2 size={15} strokeWidth={2} className="animate-spin text-secondary" aria-hidden="true" />
-                <span className="truncate">
+          <div className="mt-5 space-y-2.5 overflow-hidden rounded-[3px] border border-secondary/60 bg-background p-4">
+            <div className="flex flex-col gap-1.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <span className="flex min-w-0 flex-1 items-center gap-2 font-medium text-foreground">
+                <Loader2 size={15} strokeWidth={2} className="shrink-0 animate-spin text-secondary" aria-hidden="true" />
+                <span className="min-w-0 truncate">
                   {syncProgress.currentTrackTitle
                     ? `Downloading "${syncProgress.currentTrackTitle}"…`
                     : syncProgress.phase === 'covers'
@@ -125,18 +128,20 @@ export default function OfflineManagerView() {
               <span className="shrink-0 text-muted-foreground tabular-nums">
                 {syncProgress.completedCount}/{syncProgress.totalCount} ·{' '}
                 {formatBytes(syncProgress.bytesDownloaded)} / {formatBytes(syncProgress.totalBytes)}
+                {syncProgress.totalBytes > 0 ? ` (${progressPct}%)` : ''}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-mist">
+            <div
+              role="progressbar"
+              aria-label="Sync progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progressPct}
+              className="h-2 w-full overflow-hidden rounded-full bg-surface-mist"
+            >
               <div
                 className="h-full bg-accent transition-[width] duration-200"
-                style={{
-                  width: `${
-                    syncProgress.totalCount > 0
-                      ? Math.round((syncProgress.completedCount / syncProgress.totalCount) * 100)
-                      : 15
-                  }%`,
-                }}
+                style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
@@ -183,7 +188,7 @@ export default function OfflineManagerView() {
 
         {storageStats.quotaBytes && (
           <div className="space-y-1.5">
-            <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
               <span>Browser origin usage: {formatBytes(storageStats.usageBytes ?? 0)}</span>
               <span>Quota: {formatBytes(storageStats.quotaBytes)} ({quotaPct}%)</span>
             </div>

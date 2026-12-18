@@ -127,6 +127,63 @@ export interface SyncProgress {
   errors: Array<{ trackId: string; title: string; message: string }>;
 }
 
+const PROGRESS_THROTTLE_MS = 120;
+
+export function computeSyncPercent(progress: SyncProgress): number {
+  if (progress.phase === 'done') return 100;
+  if (progress.phase === 'manifest') return 5;
+  if (progress.totalBytes > 0) {
+    return Math.min(100, Math.max(0, Math.round((progress.bytesDownloaded / progress.totalBytes) * 100)));
+  }
+  if (progress.totalCount > 0) {
+    return Math.min(100, Math.max(0, Math.round((progress.completedCount / progress.totalCount) * 100)));
+  }
+  return 0;
+}
+
+export function createProgressResponse(
+  res: Response,
+  fallbackMimeType: string,
+  onBytesLoaded: (loadedBytes: number) => void,
+): Response {
+  if (!res.body) return res;
+
+  const reader = res.body.getReader();
+  let loadedBytes = 0;
+
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const { done, value } = await reader.read();
+      if (done) {
+        controller.close();
+        return;
+      }
+      if (value) {
+        loadedBytes += value.byteLength;
+        onBytesLoaded(loadedBytes);
+        controller.enqueue(value);
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
+  });
+
+  const cacheHeaders = new Headers({
+    'Content-Type': res.headers.get('Content-Type') || fallbackMimeType || 'audio/mpeg',
+  });
+  const contentLength = res.headers.get('Content-Length');
+  if (contentLength && !res.headers.has('Content-Encoding')) {
+    cacheHeaders.set('Content-Length', contentLength);
+  }
+  const etag = res.headers.get('ETag');
+  if (etag) {
+    cacheHeaders.set('ETag', etag);
+  }
+
+  return new Response(stream, { status: 200, headers: cacheHeaders });
+}
+
 async function fetchJsonWithAuth<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal });
   if (res.status === 401) {
@@ -222,6 +279,25 @@ export class SyncController {
 
       const queue = [...diff.toDownloadTrackIds];
       const concurrency = 2;
+      let completedBytes = 0;
+      const inFlightBytes = new Map<string, number>();
+      const inFlightTitles = new Map<string, string>();
+      let lastEmitTime = 0;
+
+      const emitProgress = (force = false) => {
+        const now = Date.now();
+        if (!force && now - lastEmitTime < PROGRESS_THROTTLE_MS) return;
+        lastEmitTime = now;
+
+        let activeBytes = 0;
+        for (const bytes of inFlightBytes.values()) {
+          activeBytes += bytes;
+        }
+        progress.bytesDownloaded = completedBytes + activeBytes;
+        const nextTitle = inFlightTitles.values().next();
+        progress.currentTrackTitle = nextTitle.done ? null : nextTitle.value;
+        onProgress({ ...progress });
+      };
 
       const worker = async () => {
         while (queue.length > 0 && !signal.aborted) {
@@ -230,9 +306,10 @@ export class SyncController {
           const track = remoteTrackMap.get(trackId);
           if (!track) continue;
 
-          progress.currentTrackTitle = track.title;
+          inFlightTitles.set(trackId, track.title);
+          inFlightBytes.set(trackId, 0);
           await putLocalTrack({ ...track, offlineStatus: 'downloading' });
-          onProgress({ ...progress });
+          emitProgress(true);
 
           try {
             const res = await fetch(`/api/tracks/${trackId}/audio`, { signal });
@@ -240,25 +317,45 @@ export class SyncController {
             if (!res.ok) {
               throw new Error(`HTTP ${res.status}`);
             }
-            await putAudioResponse(trackId, res);
+
+            const headerLen = Number(res.headers.get('Content-Length'));
+            if (Number.isFinite(headerLen) && headerLen > 0 && headerLen !== track.sizeBytes) {
+              progress.totalBytes += headerLen - track.sizeBytes;
+            }
+
+            let streamedBytes = 0;
+            const progressRes = createProgressResponse(res, track.mimeType, (loaded) => {
+              streamedBytes = loaded;
+              inFlightBytes.set(trackId, loaded);
+              emitProgress(false);
+            });
+
+            await putAudioResponse(trackId, progressRes);
             await putLocalTrack({
               ...track,
               offlineStatus: 'synced',
               downloadedAt: new Date().toISOString(),
-              localSizeBytes: track.sizeBytes,
+              localSizeBytes: streamedBytes || track.sizeBytes,
               lastError: undefined,
             });
+
+            inFlightBytes.delete(trackId);
+            inFlightTitles.delete(trackId);
+            completedBytes += streamedBytes || track.sizeBytes;
             progress.completedCount++;
-            progress.bytesDownloaded += track.sizeBytes;
             await onTracksUpdated?.();
-            onProgress({ ...progress });
+            emitProgress(true);
           } catch (err) {
-            if ((err as Error).name === 'AbortError') {
+            inFlightBytes.delete(trackId);
+            inFlightTitles.delete(trackId);
+            if (signal.aborted || (err as Error).name === 'AbortError') {
               await putLocalTrack({ ...track, offlineStatus: 'remote' });
+              emitProgress(true);
               throw err;
             }
             if (err instanceof AuthRequiredError) {
               await putLocalTrack({ ...track, offlineStatus: 'remote' });
+              emitProgress(true);
               throw err;
             }
             const message = err instanceof Error ? err.message : 'Download failed';
@@ -270,7 +367,7 @@ export class SyncController {
             progress.completedCount++;
             progress.errors.push({ trackId, title: track.title, message });
             await onTracksUpdated?.();
-            onProgress({ ...progress });
+            emitProgress(true);
           }
         }
       };
@@ -278,7 +375,7 @@ export class SyncController {
       try {
         await Promise.all(Array.from({ length: concurrency }, () => worker()));
       } catch (err) {
-        if ((err as Error).name === 'AbortError') {
+        if (signal.aborted || (err as Error).name === 'AbortError') {
           progress.phase = 'cancelled';
           progress.currentTrackTitle = null;
           onProgress({ ...progress });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LocalTrack, SyncManifest, Track } from '../../shared/types.ts';
-import { computeSyncDiff } from '../syncEngine.ts';
+import { computeSyncDiff, computeSyncPercent, createProgressResponse } from '../syncEngine.ts';
 
 function makeTrack(id: string, overrides: Partial<Track> = {}): Track {
   return {
@@ -83,5 +83,92 @@ describe('computeSyncDiff', () => {
 
     expect(diff.toDownloadTrackIds).toEqual(['t2']);
     expect(diff.totalDownloadBytes).toBe(2000);
+  });
+});
+
+describe('computeSyncPercent', () => {
+  it('calculates percentage from bytesDownloaded even before the first large track completes', () => {
+    expect(
+      computeSyncPercent({
+        phase: 'audio',
+        completedCount: 0,
+        totalCount: 1,
+        bytesDownloaded: 226_600_000,
+        totalBytes: 453_200_000,
+        currentTrackTitle: 'Large Set',
+        errors: [],
+      }),
+    ).toBe(50);
+  });
+
+  it('returns 5 for manifest, 100 for done, and falls back to track count when totalBytes is 0', () => {
+    expect(
+      computeSyncPercent({
+        phase: 'manifest',
+        completedCount: 0,
+        totalCount: 0,
+        bytesDownloaded: 0,
+        totalBytes: 0,
+        currentTrackTitle: null,
+        errors: [],
+      }),
+    ).toBe(5);
+
+    expect(
+      computeSyncPercent({
+        phase: 'done',
+        completedCount: 1,
+        totalCount: 1,
+        bytesDownloaded: 100,
+        totalBytes: 100,
+        currentTrackTitle: null,
+        errors: [],
+      }),
+    ).toBe(100);
+
+    expect(
+      computeSyncPercent({
+        phase: 'audio',
+        completedCount: 1,
+        totalCount: 4,
+        bytesDownloaded: 0,
+        totalBytes: 0,
+        currentTrackTitle: 'Track',
+        errors: [],
+      }),
+    ).toBe(25);
+  });
+});
+
+describe('createProgressResponse', () => {
+  it('reports incremental byte counts as chunks stream and preserves body and headers', async () => {
+    const chunk1 = new Uint8Array([1, 2, 3, 4]);
+    const chunk2 = new Uint8Array([5, 6, 7, 8, 9, 10]);
+    const sourceStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(chunk1);
+        controller.enqueue(chunk2);
+        controller.close();
+      },
+    });
+    const rawRes = new Response(sourceStream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/mpeg',
+        'Content-Length': '10',
+      },
+    });
+
+    const loadedHistory: number[] = [];
+    const wrapped = createProgressResponse(rawRes, 'audio/ogg', (loaded) => {
+      loadedHistory.push(loaded);
+    });
+
+    expect(wrapped.headers.get('Content-Type')).toBe('audio/mpeg');
+    expect(wrapped.headers.get('Content-Length')).toBe('10');
+
+    const buf = new Uint8Array(await wrapped.arrayBuffer());
+    expect(Array.from(buf)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(loadedHistory).toEqual([4, 10]);
   });
 });
